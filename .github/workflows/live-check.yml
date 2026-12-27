@@ -2,7 +2,7 @@ name: 두 사람 접속 확인
 on:
   push:
     branches: [main]
-    paths: [tools/live-check.mjs, .github/workflows/live-check.yml]
+    paths: [index.html, tools/live-check.mjs, .github/workflows/live-check.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,4 +16,6 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-save --no-package-lock playwright && npx playwright install --with-deps chromium
+      - name: 새 파일이 실제 주소에 올라올 때까지 기다리기
+        run: for i in $(seq 40); do curl -s "https://lds8801.github.io/blockade/?$GITHUB_SHA-$i" | cmp -s - index.html && exit 0; sleep 6; done; echo '아직 새 파일이 아닙니다'; exit 1
       - run: node tools/live-check.mjs
