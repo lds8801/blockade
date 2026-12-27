@@ -36,7 +36,7 @@ header button{height:44px;color:var(--soft)}
 #state.away{color:var(--soft)}
 @keyframes spin{to{transform:rotate(1turn)}}
 .pips{display:flex;flex:none;gap:3px;height:20px;padding:3px 0}
-.pips i{flex:none;width:9px;height:14px;border-radius:3.500px;background:var(--c)}.pips i.no{opacity:.16}
+.pips i{flex:none;width:9px;height:14px;border-radius:3.500px;background:var(--c)}.pips i.no{opacity:.16}.pips.many{gap:2px}.pips.many i{width:4.900px;border-radius:2px}#pa{width:117px;justify-content:flex-end}#pm{width:117px}
 #bw{position:relative}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #board{display:block;width:100%;height:auto;border-radius:3px;outline:none}
@@ -200,7 +200,9 @@ const Engine = (() => {
     walls.forEach((v, w) => v && flip(b, w));
     return b;
   };
-  const fresh = (turn = 0) => ({ at: [76, 4], walls: Array(NW).fill(0), left: [10, 10], turn });
+  const fresh = (turn = 0, lv = 0) => ({ at: [76, 4], walls: Array(NW).fill(0), left: wallsOf(lv), turn });
+  // 레벨 21부터는 벽 개수도 다르다: [내 벽, 상대 벽]
+  const wallsOf = lv => LEVEL[lv]?.walls?.slice() || [10, 10];
   const clone = s => ({ at: s.at.slice(), walls: s.walls.slice(), left: s.left.slice(), turn: s.turn });
   const home = (p, x) => p ? x >= N - S : x < S;
   const winner = s => home(0, s.at[0]) ? 0 : home(1, s.at[1]) ? 1 : -1;
@@ -247,7 +249,7 @@ const Engine = (() => {
   const key = s => [s.at, s.left, s.turn].join();
 
   // p가 막 두었고 상대 차례일 때, p가 본 점수
-  const WV = Array.from({ length: 11 }, (_, n) => n * 12);
+  const WV = Array.from({ length: 21 }, (_, n) => n * 12);
   const value = (dm, dq, lm, lq) => {
     let v = (dq - dm) * 10 + WV[lm] - WV[lq] - 5;
     if (!lq && dm < dq) v += lm ? 40 : 300;
@@ -267,7 +269,7 @@ const Engine = (() => {
   /* ---------- 탐색 ---------- */
   const rnd = (() => { let x = 88172645; return () => (x ^= x << 13, x ^= x >>> 17, x ^= x << 5, x); })();
   const Z1 = Int32Array.from({ length: 320 }, rnd), Z2 = Int32Array.from({ length: 320 }, rnd);
-  const zAt = (p, x) => p * 81 + x, zLeft = n => 162 + n, Z_TURN = 173, zWall = w => 180 + w;
+  const zAt = (p, x) => p * 81 + x, zLeft = n => (n > 10 ? 300 : 162) + n, Z_TURN = 173, zWall = w => 180 + w;
   const MASK = (1 << 19) - 1, tKey = new Int32Array(MASK + 1), tVal = new Int32Array(MASK + 1), tInf = new Int32Array(MASK + 1), tMove = new Int16Array(MASK + 1);
   const PLY = 40, buf = Array.from({ length: PLY }, () => [new Uint8Array(N), new Uint8Array(N)]), R = Array.from({ length: PLY }, () => [null, null]);
   const MV = Array.from({ length: PLY }, () => new Int16Array(140)), SC = Array.from({ length: PLY }, () => new Int32Array(140));
@@ -495,8 +497,9 @@ const Engine = (() => {
   let last = null;
   // 1~12는 정해진 깊이까지 읽고 실수(noise)를 섞는다. 13부터는 실수 없이 읽는 양(nodes)을 늘린다. ms는 느린 기기용 상한
   const LEVEL = [[1, 45], [1, 26], [1, 14], [2, 17], [2, 10], [2, 5], [2, 1], [4, 14], [4, 8], [4, 3], [6, 10], [6, 4]].map(([depth, noise]) => ({ depth, noise, wide: 14, ms: 3000 }))
-    .concat([[25e3, 2], [5e4, 2], [1e5, 2.5], [2e5, 3], [4e5, 4], [8e5, 5], [15e5, 6.5], [3e6, 9]].map(([nodes, s]) => ({ nodes, wide: 14, ms: s * 1000 })));
-  return { LEVEL, fresh, clone, blockOf, dist, reach, wallError, winner, play, key, think, planner, info: () => last };
+    .concat([[25e3, 2], [5e4, 2], [1e5, 2.5], [2e5, 3], [4e5, 4], [8e5, 5], [15e5, 6.5], [3e6, 9]].map(([nodes, s]) => ({ nodes, wide: 14, ms: s * 1000 })))
+    .concat([[8, 13], [8, 14], [7, 13], [7, 14], [7, 15], [6, 14], [6, 15], [6, 16], [6, 17, 2], [5, 16]].map(([me, foe, k = 1]) => ({ nodes: k * 1e6, wide: 14, ms: 5000 + k * 2000, walls: [me, foe] })));
+  return { LEVEL, wallsOf, fresh, clone, blockOf, dist, reach, wallError, winner, play, key, think, planner, info: () => last };
 })();
 </script>
 
@@ -540,7 +543,9 @@ const FOES = [
   ['콩이', 0, 0, ['cap', '#3f8fd0', '#2a6ba3'], MOUTH.open, 'freckle', 0], ['다솜', 3, 6, ['braid', '#c9702e', '#a5561d'], MOUTH.open, 'freckle', 0], ['보라', 1, 1, ['bun', '#5b2d41', '#4a2434'], MOUTH.smile, 'round', 0], ['찬이', 4, 5, ['spike', '#2b1d18'], MOUTH.grin, '', 0], ['미루', 5, 0, ['curls', '#1b1210'], MOUTH.open, 'ring', 0],
   ['태오', 2, 2, ['curls', '#241814'], MOUTH.grin, 'phones', 1], ['하늬', 0, 5, ['long', '#e0b050', '#b98a34'], MOUTH.smile, '', 0], ['두식', 1, 6, ['beanie', '#4c8f5a', '#366b42'], stache('#3a2519'), '', 1], ['로아', 2, 3, ['bob', '#d05a86', '#a43f66'], MOUTH.smirk, 'ring', 1], ['은실', 3, 3, ['bob', '#d5d6de', '#a8a9b4'], MOUTH.smirk, 'half', 1],
   ['무진', 5, 4, ['bald'], MOUTH.flat, 'ring', 1], ['세라', 0, 7, ['bun', '#1f2430', '#141821'], MOUTH.flat, 'half', 1], ['강백', 4, 4, ['slick', '#8f2f1f', '#b9452f'], beard('#8f2f1f'), 'scar', 2], ['유겸', 3, 1, ['slick', '#e9e6df', '#ffffff'], MOUTH.smirk, 'shades', 1], ['나린', 1, 2, ['long', '#1b1a22', '#111017'], MOUTH.flat, 'scar', 2],
-  ['도깨', 2, 3, ['spike', '#e2574c'], MOUTH.grin, 'patch', 2], ['범석', 4, 0, ['bald'], beard('#2b1d18'), 'patch', 2], ['설야', 0, 5, ['hood', '#dfe7f2', '#a9b8cf'], MOUTH.flat, '', 2], ['흑영', 3, 4, ['hood', '#23242c', '#121319'], MOUTH.frown, 'scar', 2], ['천마', 5, 1, ['crown', '#efe9f7', '#b8a9d6'], MOUTH.smirk, 'ring', 2]
+  ['도깨', 2, 3, ['spike', '#e2574c'], MOUTH.grin, 'patch', 2], ['범석', 4, 0, ['bald'], beard('#2b1d18'), 'patch', 2], ['설야', 0, 5, ['hood', '#dfe7f2', '#a9b8cf'], MOUTH.flat, '', 2], ['흑영', 3, 4, ['hood', '#23242c', '#121319'], MOUTH.frown, 'scar', 2], ['천마', 5, 1, ['crown', '#efe9f7', '#b8a9d6'], MOUTH.smirk, 'ring', 2],
+  ['단우', 1, 7, ['spike', '#3a6f8f'], MOUTH.smirk, 'scar', 2], ['매화', 0, 3, ['bun', '#7a1f3a', '#561428'], MOUTH.smile, 'ring', 2], ['철산', 4, 4, ['beanie', '#5a6270', '#3a404c'], beard('#1b1a22'), 'scar', 2], ['하랑', 2, 1, ['curls', '#d9d3c4'], MOUTH.grin, 'shades', 2], ['비연', 3, 6, ['long', '#2f5a4a', '#1f3f34'], MOUTH.flat, 'patch', 2],
+  ['현무', 5, 2, ['slick', '#1c2a3a', '#33506b'], beard('#33506b'), 'ring', 2], ['적월', 0, 4, ['bob', '#b4232c', '#7c141e'], MOUTH.smirk, 'scar', 2], ['백야', 1, 5, ['hood', '#f4f6fb', '#c9d2e6'], MOUTH.frown, 'half', 2], ['무명', 3, 4, ['hood', '#3a2f3a', '#1d171d'], MOUTH.flat, 'patch', 2], ['스승', 0, 1, ['crown', '#d5d6de', '#a8a9b4'], beard('#d5d6de'), '', 2]
 ].map(([n, k, c, [h, a, b], mouth, x, brow]) => { const [back, top] = HAIR[h](a, b); return { n, skin: SKIN[k][0], dark: SKIN[k][1], cloth: CLOTH[c][0], cloth2: CLOTH[c][1], back, top, mouth, extra: MORE[x], brow }; });
 const face = f => `${f.back}<path d="M8 100Q10 80 34 78H66Q90 80 92 100Z" fill="${f.cloth}"/><path d="M60 78H66Q90 80 92 100H66Q70 88 60 78Z" fill="${f.cloth2}"/><path d="M41 68H59V80Q50 89 41 80Z" fill="${f.dark}"/>
 <circle cx="25" cy="50" r="5.500" fill="${f.skin}"/><circle cx="75" cy="50" r="5.500" fill="${f.dark}"/><path d="M26 42Q26 20 50 20T74 42V54Q72 76 50 77 28 76 26 54Z" fill="${f.skin}"/><path d="M66 25Q74 31 74 42V54Q72 76 50 77 68 66 66 25Z" fill="${f.dark}" opacity=".7"/>
@@ -570,7 +575,7 @@ const WHY = { none: '벽을 다 썼습니다', clash: '다른 벽과 겹칩니�
 // 길이 막혀서 못 놓을 때는 누구의 길인지 알려 준다
 const whyNot = (e, w) => { if (e !== 'seal') return WHY[e]; const t = E.clone(g.s); t.walls[w] = 1; const b = E.blockOf(t.walls), [me, foe] = [0, 1].map(p => E.dist(b, p)[t.at[p]] > 80); return me && foe ? '두 공의 길이 모두 끊깁니다' : me ? '내 공의 길이 끊깁니다' : '상대 공의 길이 끊깁니다'; };
 const myTurn = () => !g.over && !busy && g.s.turn === 0 && !g.duel?.watch;
-const pips = (id, n) => $(id).innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < n ? '' : 'no'}"></i>`).join('');
+const pips = (id, n, all) => { $(id).className = 'pips' + (all > 10 ? ' many' : ''); $(id).innerHTML = Array.from({ length: all }, (_, i) => `<i class="${i < n ? '' : 'no'}"></i>`).join(''); };
 const talk = () => {
   if (!myTurn()) return say(g.over ? '' : g.duel?.watch ? '관전하고 있습니다' : g.duel && !live ? '위쪽 단추로 링크 보내기' : '상대 차례입니다');
   if (ghost >= 0) { const e = E.wallError(g.s, block, ghost); return e ? say(whyNot(e, ghost), true) : say('여기에 놓을 수 있습니다'); }
@@ -585,7 +590,7 @@ function draw() {
   act2() ? $('bf').hidden && !g.over && rest(1) : $('face').innerHTML = face(f); $('fname').textContent = unknown(1) ? '친구' : f.n; $('flv').textContent = g.story ? `${g.story.n + (g.over ? 0 : 1)}국, ${g.story.w} 대 ${g.story.l}` : g.duel ? `${bout().n}국, ${bout().me} 대 ${bout().foe}` : '레벨 ' + (g.lv + 1);
   const wait = busy && !g.over && (!g.duel || live);
   $('state').textContent = wait ? '생각 중…' : g.duel ? live ? '접속 중' : net && !net.up ? '연결 중' : '접속 안 됨' : ''; $('state').className = wait ? 'busy' : g.duel && !live ? 'away' : '';
-  pips('pa', s.left[1]); pips('pm', s.left[0]); $('left').textContent = s.left[0] + '개 남음';
+  const full = g.duel ? [10, 10] : E.wallsOf(g.lv); pips('pa', s.left[1], full[1]); pips('pm', s.left[0], full[0]); $('left').textContent = s.left[0] + '개 남음';
   const dim = (id, off, spent) => { $(id).disabled = off || spent; $(id).classList.toggle('off', !!spent); };
   dim('th', !on, g.over || !s.left[0]); dim('tv', !on, g.over || !s.left[0]);
   dim('bh', !on, g.over || !g.hints); $('nh').textContent = g.hints;
@@ -786,7 +791,7 @@ function newGame(lv = opt.lv) {
   leaveStory(); leaveDuel();
   epoch++; busy = false; drop(); fxStop(); opt.lv = lv; store.set('opt', opt);
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  g = { s: E.fresh(+opt.first), seed: newSeed(lv, +opt.first), f: +opt.first, log: [], full: null, lv, hist: [], seen: {}, hints: 3, undos: 3, over: false, last: -1, pop: -1, counted: false };
+  g = { s: E.fresh(+opt.first, lv), seed: newSeed(lv, +opt.first), f: +opt.first, log: [], full: null, lv, hist: [], seen: {}, hints: 3, undos: 3, over: false, last: -1, pop: -1, counted: false };
   block = E.blockOf(g.s.walls); next();
 }
 function next(resume) {
@@ -825,7 +830,7 @@ function finish(w, gave, quiet) {
   $('ef').setAttribute('viewBox', d ? '0 0 200 200' : '0 0 100 100'); $('ef').innerHTML = d ? bust(castOf(0), mine) : face(f); $('ec').hidden = $('er').hidden = !d || !!d.watch; $('eq').hidden = !d; $('eq').textContent = ''; $('et').textContent = ['이겼습니다!', '졌습니다', '무승부'][w];
   $('ew').textContent = g.duel ? '나가기' : '상대 바꾸기';
   const B = d && bout(); if (B?.done) $('et').textContent = w ? '최종 패배' : '최종 승리!';
-  $('ea').textContent = d ? B.done ? '새 대결' : w > 1 ? '다시 두기' : '다음 판' : !w && g.lv < 19 ? `레벨 ${g.lv + 2} 도전` : '다시 두기';
+  $('ea').textContent = d ? B.done ? '새 대결' : w > 1 ? '다시 두기' : '다음 판' : !w && g.lv < E.LEVEL.length - 1 ? `레벨 ${g.lv + 2} 도전` : '다시 두기';
   $('ep').textContent = g.duel ? (gave ? w ? '기권했습니다.\n' : '친구가 기권했습니다.\n' : '') + `${B.me} 대 ${B.foe}` + (B.done ? w ? '로 졌습니다.' : `${B.foe ? '' : '으'}로 이겼습니다.` : w > 1 ? ', 비겨서 이 판을 다시 둡니다.' : B.me === B.foe ? ', 다음 판이 승부를 가릅니다.' : w ? ', 다음 판을 꼭 이겨야 합니다.' : ', 한 판만 더 이기면 됩니다.') + (live || g.duel.watch || !(gave ? w === 1 : g.s.turn) ? '' : ' 오른쪽 위 단추로 결과 링크를 보낼 수 있습니다.') : (gave ? '기권했습니다. ' : '') + `${f.n} 상대 전적 ${score(r)}`;
   $('ea').hidden = !!g.duel?.watch;
   if ((gave || w === 2) && !quiet) [330, 262, 196].forEach((x, i) => setTimeout(beep, i * 130, x, .2));
@@ -924,8 +929,36 @@ const CAST = {
     back: `<path d="M70 130H132V170H70Z" fill="#63391f" ${LINE}/>`,
     body: `<path d="M2 204Q4 162 52 152L100 176 148 152Q196 162 198 204Z" fill="#3a3f52" ${LINE}/><path d="M146 154Q190 166 194 204H146Q158 178 146 154Z" fill="#23273a"/><path d="M50 150L96 204H64L30 160Z" fill="#e08a2c" ${LINE}/><path d="M150 150L110 204H134L168 160Z" fill="#a85a17" ${LINE}/><g fill="#7a2f1c" stroke="${INK}" stroke-width="3.500"><circle cx="66" cy="166" r="8"/><circle cx="76" cy="179" r="8"/><circle cx="90" cy="188" r="8"/><circle cx="106" cy="189" r="9" fill="#e23b3f"/><circle cx="121" cy="184" r="8"/><circle cx="133" cy="173" r="8"/></g>`,
     top: `<path d="M66 46Q78 34 96 33" stroke="#c58a62" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M118 40L128 60 122 68 131 88" stroke="${INK}" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><g fill="none" stroke="${INK}" stroke-width="11"><circle cx="42" cy="130" r="9"/><circle cx="158" cy="130" r="9"/></g><g fill="none" stroke="#f0b93a" stroke-width="5"><circle cx="42" cy="130" r="9"/><circle cx="158" cy="130" r="9"/></g><path d="M82 150Q95 144 108 150L104 166 95 174 86 166Z" fill="#1a0f0b" ${LINE}/>`,
-    marks: `<path d="M97 108L86 120Q92 125 101 122" stroke="${INK}" stroke-width="3.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 122q3 6 8 7M134 122q-3 6-8 7" stroke="#4a2814" stroke-width="3.500" fill="none" stroke-linecap="round"/>` }
+    marks: `<path d="M97 108L86 120Q92 125 101 122" stroke="${INK}" stroke-width="3.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 122q3 6 8 7M134 122q-3 6-8 7" stroke="#4a2814" stroke-width="3.500" fill="none" stroke-linecap="round"/>` },
+  dokkae: { n: '도깨', dx: -5, skin: '#8fc7a0', dark: '#5f9a78', iris: '#d8891c', brow: '#7c2417', gap: true, sleeve: '#6a3f8f', blush: '#e0564a',
+    back: `<path d="M44 104Q20 100 30 78 14 62 34 50 28 26 54 28 60 8 82 18 98 2 116 16 140 6 146 28 172 28 168 52 188 66 170 82 178 102 154 108Z" fill="#a8301f" ${LINE}/>`,
+    body: `<path d="M18 204Q22 168 62 158L100 172 138 158Q178 168 182 204Z" fill="#7b4aa6" ${LINE}/><path d="M138 160Q172 170 178 204H142Q150 180 138 160Z" fill="#52307a"/><path d="M60 156L100 206H74L42 166Z" fill="#f2c14a" ${LINE}/><path d="M140 156L100 206H126L158 166Z" fill="#c98f22" ${LINE}/><path d="M52 170l12-4M62 184l12-5M74 196l10-5M148 170l-12-4M138 184l-12-5" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`,
+    top: `<path d="M50 84Q40 62 58 54 54 38 74 42 84 28 98 40 112 28 124 42 144 38 142 56 160 64 150 86 140 70 130 76 120 62 108 74 98 62 86 74 76 62 68 76 60 70 50 84Z" fill="#d9482f" ${LINE}/><path d="M66 58q6-7 13-3M112 52q8-5 13 2" stroke="#ff9270" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M84 46Q80 16 98 0 114 18 112 46 98 54 84 46Z" fill="#f4dfae" ${LINE}/><path d="M86 34q12 7 26 0M88 20q9 5 20 0" stroke="${INK}" stroke-width="3.500" fill="none"/>`,
+    marks: `<path d="M56 116l12 4M55 124l12 1M144 116l-10 4M145 124l-10 1" stroke="#e0564a" stroke-width="4" stroke-linecap="round"/><path d="M95 111Q88 122 100 121" stroke="${INK}" stroke-width="3.500" fill="none" stroke-linecap="round"/>` },
+  seolya: { n: '설야', dx: -5, skin: '#e9eef8', dark: '#b7c4dd', iris: '#3f9fd2', brow: '#8ba0c4', gap: false, sleeve: '#5f86c0', lash: true, blush: '#7fa6e6', face: 'M54 72Q54 44 100 42 146 44 146 72V102Q144 130 118 150 100 162 82 150 56 130 54 102Z',
+    back: `<path d="M42 92Q30 26 100 16 170 26 158 92L174 178 150 196 138 150H62L50 196 26 178Z" fill="#a9bfe0" ${LINE}/><path d="M156 96L174 178 150 196 140 150Z" fill="#7f9bc8"/>`,
+    body: `<path d="M20 204Q24 170 64 160H136Q176 170 180 204Z" fill="#6f98d2" ${LINE}/><path d="M136 162Q170 172 176 204H142Q148 182 136 162Z" fill="#48699f"/><path d="M58 164Q50 150 66 148 74 140 84 148L100 158 116 148Q126 140 134 148 150 150 142 164 146 178 130 176 118 186 100 178 82 186 70 176 54 178 58 164Z" fill="#fff" ${LINE}/><path d="M100 170l8 10-8 12-8-12z" fill="#58c4e8" ${LINE}/>`,
+    top: `<path d="M48 104Q36 36 98 28 164 34 152 104 148 80 138 66 116 62 104 44 92 66 64 70 54 82 48 104Z" fill="#dce8f8" ${LINE}/><path d="M66 56Q76 44 92 40M116 46Q132 52 140 64" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><g stroke="${INK}" stroke-width="9" stroke-linecap="round"><path d="M138 34v28M126 41l24 14M150 41l-24 14"/></g><g stroke="#7fe0f5" stroke-width="4.500" stroke-linecap="round"><path d="M138 34v28M126 41l24 14M150 41l-24 14"/></g>`,
+    marks: `<path d="M94 113Q90 119 95 121" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M57 121l6 5 6-5M127 121l6 5 6-5" stroke="#6fa4dc" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+  beomseok: { n: '범석', dx: -5, skin: '#d08a5c', dark: '#a1603a', iris: '#8a4a16', brow: '#5a2312', gap: false, sleeve: '#4c3a34', blush: '#e2452a', face: 'M48 70Q50 32 100 30 150 32 152 70V108Q152 132 138 146L118 158H82L62 146Q48 132 48 108Z',
+    back: `<path d="M44 100Q30 60 52 40 100 4 148 40 170 60 156 100Z" fill="#7c3217" ${LINE}/><path d="M68 132H134V172H68Z" fill="#a1603a" ${LINE}/>`,
+    body: `<path d="M0 204Q2 162 50 152L100 174 150 152Q198 162 200 204Z" fill="#d08a5c" ${LINE}/><path d="M150 154Q192 166 196 204H150Q160 178 150 154Z" fill="#a1603a"/><path d="M56 152L70 204H130L144 152 128 172H72Z" fill="#5b4238" ${LINE}/><path d="M56 152L44 204H72L74 172ZM144 152L156 204H128L126 172Z" fill="#6d4f42" ${LINE}/><circle cx="66" cy="178" r="5" fill="#f0b93a" ${LINE}/><circle cx="134" cy="178" r="5" fill="#f0b93a" ${LINE}/>`,
+    top: `<path d="M48 80Q40 40 74 30 100 20 128 30 160 40 152 80L140 60Q100 46 60 60Z" fill="#a8431f" ${LINE}/><path d="M44 62Q100 40 156 62V74Q100 54 44 74Z" fill="#3a2c28" ${LINE}/><g ${LINE}><circle cx="74" cy="56" r="17" fill="#c9a24a"/><circle cx="118" cy="56" r="17" fill="#c9a24a"/></g><g stroke="${INK}" stroke-width="3.500"><circle cx="74" cy="56" r="10" fill="#ff8a3a"/><circle cx="118" cy="56" r="10" fill="#ff8a3a"/></g><path d="M69 52l5-5M113 52l5-5" stroke="#ffe6b0" stroke-width="4" stroke-linecap="round"/>`,
+    marks: `<path d="M50 104Q58 122 72 122L95 126 120 122Q142 122 150 104L156 140 142 164 124 178 100 186 76 178 58 164 44 140Z" fill="#a8431f" ${LINE}/><path d="M66 150l-4 16M82 160l-2 16M118 160l2 16M134 150l4 16" stroke="#7c3217" stroke-width="5" stroke-linecap="round"/><path d="M70 133Q95 118 120 133 122 152 95 156 68 152 70 133Z" fill="#d08a5c" ${LINE}/><path d="M97 106L84 119Q92 125 103 120" stroke="${INK}" stroke-width="3.500" fill="#d08a5c" stroke-linecap="round" stroke-linejoin="round"/><path d="M134 84l8 20M142 86l-7 14" stroke="#f0b08a" stroke-width="4" stroke-linecap="round"/>` },
+  heukyeong: null,
+  cheonma: { n: '천마', dx: -5, skin: '#e8c6a8', dark: '#b98d70', iris: '#c3202a', brow: '#f0c040', gap: false, sleeve: '#241a2c', blush: '#a83a3a',
+    back: `<path d="M40 96Q24 30 100 18 176 30 160 96L178 200H22Z" fill="#8f8a9c" ${LINE}/><path d="M158 96L178 200H146L140 120Z" fill="#666176"/>`,
+    body: `<path d="M4 204Q8 166 58 156L100 178 142 156Q192 166 196 204Z" fill="#2c2036" ${LINE}/><path d="M142 158Q184 168 190 204H146Q154 180 142 158Z" fill="#17101f"/><path d="M58 154L98 204H70L36 164Z" fill="#b4232c" ${LINE}/><path d="M142 154L102 204H130L164 164Z" fill="#7c141e" ${LINE}/><path d="M20 174l22-14 6 18zM180 174l-22-14-6 18z" fill="#d9a62e" ${LINE}/><circle cx="100" cy="186" r="11" fill="#e2363f" ${LINE}/><path d="M95 181l4-4" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`,
+    top: `<path d="M46 90L40 48 24 14 62 38 82 30 100 4 118 30 138 38 176 14 160 48 154 90 140 82 126 88 108 78 100 92 92 78 74 88 60 82Z" fill="#2b2433" ${LINE}/><path d="M118 30L138 38 176 14 160 48 154 90 140 82Q146 54 118 30Z" fill="#17111d"/><path d="M62 38L74 50 100 44 126 50 138 38M100 44V62" stroke="#d9a62e" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M100 54l9 10-9 12-9-12z" fill="#e2363f" ${LINE}/>`,
+    marks: `<path d="M50 96L64 128 56 140 50 122ZM150 96L136 128 144 140 150 122Z" fill="#2b2433" ${LINE}/><path d="M95 111L87 121Q93 125 100 122" stroke="${INK}" stroke-width="3.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+  master: null
 };
+// 흑영은 거울에 비친 가온, 스승은 가면을 벗은 천마다
+CAST.heukyeong = (() => { const m = CAST.me, dye = t => `<g transform="matrix(-1 0 0 1 200 0)">${[['#2a2130', '#3b3560'], ['#3a2d42', '#55508a'], ['#7a6688', '#a9a4e8'], ['#d8392f', '#7a2fd0'], ['#a8241f', '#4d1a92'], ['#2f4f8a', '#232038'], ['#20386a', '#141224'], ['#fbf6ea', '#8f8ab8']].reduce((s, [a, b]) => s.replaceAll(a, b), t)}</g>`;
+  return { n: '흑영', dx: -5, skin: '#b9b4d6', dark: '#8680ac', iris: '#8f35ff', brow: '#1b1530', gap: false, sleeve: '#1c1930', blush: '#7a4fe0', back: dye(m.back), body: dye(m.body), top: dye(m.top), marks: `<path d="M94 112L89 121 97 122" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 118l8 14 5-12M134 118l-4 14-6-12" fill="#7a2fd0" opacity=".75"/>` }; })();
+CAST.master = { ...CAST.cheonma, n: '스승', iris: '#7a4a24', brow: '#8f8a9c', blush: '#e07a5f',
+  top: `<path d="M50 92Q40 40 92 30 146 32 152 66 156 82 150 96 146 74 126 62 104 56 92 44 84 64 64 74 54 80 50 92Z" fill="#c9c5d3" ${LINE}/><path d="M66 56Q74 46 88 42M114 46Q130 52 138 64" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M86 28Q84 6 100 4 118 6 114 28 100 34 86 28Z" fill="#c9c5d3" ${LINE}/><path d="M84 28Q100 36 116 27" stroke="#d8392f" stroke-width="7" fill="none" stroke-linecap="round"/>`,
+  marks: `<path d="M95 111L87 121Q93 125 100 122" stroke="${INK}" stroke-width="3.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M53 119q5 5 9 4M138 119q-5 5-9 4" stroke="#a9795a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M82 152Q95 145 108 152L103 176 95 188 87 176Z" fill="#c9c5d3" ${LINE}/>` };
 const FACE = 'M52 72Q52 44 100 42 148 44 148 72V104Q146 132 122 148 100 160 78 148 54 132 52 104Z';
 const bust = (id, mood = 'calm') => {
   const c = CAST[id], face = c.face || FACE, [[bi, bo], eye, mouth, fx, hand] = MOODS[mood], e = s => `<g transform="translate(${100 + c.dx + s * 25} 104)">${eyeArt(eye, s, c.iris)}${c.lash && !['happy', 'tight', 'wide', 'small'].includes(eye) ? `<path d="M${s * 14}-4L${s * 22}-9M${s * 11}-10L${s * 17}-17" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>` : ''}</g>`;
@@ -962,7 +995,11 @@ const SONGS = [
   // 반음 위에서 짓누르는 화음과 큰북
   { bpm: 152, hz: 123.47, chord: [[0, 3], [0, 3], [1, 4], [0, 3], [0, 3], [0, 3], [1, 4], [-2, 3], [-4, 4], [-4, 4], [1, 4], [0, 3], [-4, 4], [-2, 3], [1, 4], [-5, 4]],
     pl: [[0, 0], [4, 1], [6, 2], [8, 0], [12, 3], [14, 2]], pw: ['sawtooth', 'sawtooth'], pv: .2, pad: .08, kick: [0, 2, 6, 8, 10, 12, 14], slap: [4, 12], soft: [3, 7, 11, 15], bass: [0, 0, 0, 12, 0, 0, 1, 0], bw: 'sawtooth', bf: 420, tick: 0, lw: 'sawtooth',
-    lead: [[[0, 12, 8], [8, 13, 4], [12, 12, 4]], [[0, 19, 8], [8, 17, 4], [12, 15, 4]], [[0, 13, 8], [8, 17, 4], [12, 20, 4]], [[0, 19, 6], [6, 20, 2], [8, 24, 8]]], shift: [0, 0, 0, 0] }
+    lead: [[[0, 12, 8], [8, 13, 4], [12, 12, 4]], [[0, 19, 8], [8, 17, 4], [12, 15, 4]], [[0, 13, 8], [8, 17, 4], [12, 20, 4]], [[0, 19, 6], [6, 20, 2], [8, 24, 8]]], shift: [0, 0, 0, 0] },
+  // 마지막 대결: 낮게 깔린 화음 위로 현이 달리고 북이 쉬지 않는다
+  { bpm: 160, hz: 110, chord: [[0, 3], [0, 3], [-4, 4], [-5, 4], [0, 3], [3, 4], [1, 4], [-5, 4], [5, 3], [5, 3], [0, 3], [0, 3], [-4, 4], [1, 4], [-5, 4], [-5, 4]],
+    pl: [[0, 2], [2, 3], [3, 4], [5, 3], [6, 2], [8, 4], [10, 3], [11, 2], [13, 1], [14, 2]], pw: ['sawtooth', 'triangle'], pv: .15, pad: .085, kick: [0, 2, 3, 6, 8, 10, 11, 14], slap: [4, 12], soft: [1, 5, 7, 9, 13, 15], bass: [0, 0, 12, 0, 0, 12, 7, 1], bw: 'sawtooth', bf: 480, tick: .08, lw: 'sawtooth',
+    lead: [[[0, 12, 4], [4, 15, 4], [8, 19, 8]], [[0, 20, 3], [3, 19, 3], [6, 15, 2], [8, 13, 8]], [[0, 17, 4], [4, 20, 4], [8, 24, 8]], [[0, 25, 3], [3, 24, 3], [6, 20, 2], [8, 19, 8]]], shift: [0, 0, 0, 0] }
 ];
 function compose(S, part, ac, from, bars) {
   const BEAT = 60 / S.bpm, wet = ac.createConvolver(), ir = ac.createBuffer(1, RATE * 1.4, RATE), d = ir.getChannelData(0), dry = ac.createGain(), send = ac.createGain(), S16 = BEAT / 4;
@@ -1037,7 +1074,22 @@ const PLACES = [
     dn: `<rect width="400" height="400" fill="#5e3818"/><path d="M0 100L400 60V210H0Z" fill="#8a5426"/>` + inkG(`<path d="M-10 220L410 180V208L-10 250Z" fill="#3a200d"/><path d="M-10 246L410 204V420H-10Z" fill="#a4662f"/><path d="M-10 300L410 262M-10 354L410 320M-10 404L410 376" stroke-width="4"/><g transform="rotate(-5 300 300)"><path d="M236 288h98v20h-98z" fill="#b83c58"/><path d="M244 268h84v20h-84z" fill="#3f7f86"/><path d="M240 250h78v18h-78z" fill="#d9a441"/><path d="M264 222h30l-4 27h-22z" fill="#fbf3e4"/><path d="M294 228q14 2 6 14h-8" fill="none"/></g>`) + `<path d="M270 214q-6-10 2-18t0-18M284 214q-6-10 2-18t0-18" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>` },
   { sky: ['#321019', '#75231f', '#2a1018', '#160b12', '#33121a'], // 눈보라 속 닫힌 산문
     up: `<rect width="400" height="400" fill="#3b2038"/><rect width="400" height="130" fill="#a8322c"/><circle cx="92" cy="86" r="46" fill="#ffb25a"/><path d="M0 190L60 96 110 160 180 60 260 170 330 90 400 180V400H0Z" fill="#5b2a45"/><path d="M180 60L156 96 176 90 186 106 204 94 214 106Z M60 96L42 126 58 120 70 132 82 124Z M330 90L308 118 326 112 340 126 356 118Z" fill="#fff"/>` + inkG(`<path d="M150 400V196H410V400Z" fill="#6d2323"/><path d="M178 400V226H282V400ZM286 400V226H400V400Z" fill="#8f2f2a"/><g fill="#f0b93a" stroke-width="3">${rep(3, r => rep(7, c => `<circle cx="${196 + c * 30 + (c > 2 ? 16 : 0)}" cy="${250 + r * 46}" r="6"/>`))}</g><path d="M116 176Q150 172 172 132H410V196H140Q124 192 116 176Z" fill="#2f3550"/><path d="M160 150Q172 140 176 120H410V140H180Z" fill="#475079"/>${rep(8, i => `<path d="M${178 + i * 32} 142V190" stroke-width="4"/>`)}<path d="M150 196H410V214H150Z" fill="#2f7a64"/>`) + `<g fill="#fff">${rep(26, i => `<circle cx="${(i * 97 + 13) % 400}" cy="${(i * 61 + 9) % 330}" r="${2.500 + i % 3 * 1.600}"/>`)}</g>`,
-    dn: `<rect width="400" height="400" fill="#4a2a45"/><path d="M0 120L400 74V200H0Z" fill="#8a3437"/>` + inkG(`<path d="M-10 222L410 184V214L-10 254Z" fill="#8f95b4"/><path d="M-10 250L410 210V420H-10Z" fill="#c9cfe4"/><path d="M-10 306L410 266V292L-10 334Z" fill="#8f95b4"/><path d="M-10 372L410 332V360L-10 400Z" fill="#8f95b4"/><path d="M330 216V120h34v93z" fill="#6d7391"/><path d="M314 124L346 92 380 118Z" fill="#475079"/><path d="M338 134h18v26h-18z" fill="#ffc45a"/>`) + `<g fill="#fff">${rep(24, i => `<circle cx="${(i * 89 + 31) % 400}" cy="${(i * 53 + 90) % 400}" r="${2.500 + i % 3 * 1.800}"/>`)}</g>` }
+    dn: `<rect width="400" height="400" fill="#4a2a45"/><path d="M0 120L400 74V200H0Z" fill="#8a3437"/>` + inkG(`<path d="M-10 222L410 184V214L-10 254Z" fill="#8f95b4"/><path d="M-10 250L410 210V420H-10Z" fill="#c9cfe4"/><path d="M-10 306L410 266V292L-10 334Z" fill="#8f95b4"/><path d="M-10 372L410 332V360L-10 400Z" fill="#8f95b4"/><path d="M330 216V120h34v93z" fill="#6d7391"/><path d="M314 124L346 92 380 118Z" fill="#475079"/><path d="M338 134h18v26h-18z" fill="#ffc45a"/>`) + `<g fill="#fff">${rep(24, i => `<circle cx="${(i * 89 + 31) % 400}" cy="${(i * 53 + 90) % 400}" r="${2.500 + i % 3 * 1.800}"/>`)}</g>` },
+  { sky: ['#123c3a', '#2c5a3c', '#142a2e', '#0c1a1f', '#16302c'], // 안개 속 등불 장터
+    up: `<rect width="400" height="400" fill="#123b44"/><circle cx="320" cy="70" r="38" fill="#d6f5c9"/><path d="M0 150Q90 110 190 146T400 130V400H0Z" fill="#1d5a55"/>` + inkG(`<path d="M-10 222L40 176H170L214 222Z" fill="#8f3a5c"/><path d="M6 222H198V400H6Z" fill="#5a3a5e"/><path d="M206 246L246 206H360L410 246Z" fill="#c9762c"/><path d="M220 246H410V400H220Z" fill="#6f4a2c"/><path d="M24 250h72v60H24zM116 250h62v60h-62z" fill="#ffd36b"/><path d="M244 272h140v56H244z" fill="#ffc04f"/><path d="M-10 60Q110 118 220 74T420 62" fill="none" stroke-width="4"/>${rep(6, i => `<g transform="translate(${28 + i * 70} ${[88, 102, 100, 86, 76, 72][i]})"><path d="M-13 0H13L18 16 13 34H-13L-18 16Z" fill="${['#ff7a4a', '#ffd34d', '#6fe0a0'][i % 3]}"/><path d="M0 34v12" stroke-width="4"/></g>`)}`) + `<path d="M0 340q70-24 140 0t140 0 120-6v70H0Z" fill="#cfeee0" opacity=".28"/>`,
+    dn: `<rect width="400" height="400" fill="#1a4a48"/><path d="M0 116L400 74V200H0Z" fill="#2a6a5a"/>` + inkG(`<path d="M-10 236L410 196V420H-10Z" fill="#4a3a4e"/><path d="M-10 296L410 254M-10 356L410 318M70 230L40 420M180 220L172 420M290 209L306 420" stroke-width="3.500"/><path d="M232 250H372L386 276H222Z" fill="#d9482f"/><path d="M232 276H376V356H232Z" fill="#7a5230"/><circle cx="262" cy="264" r="15" fill="#8fe0c0"/><circle cx="296" cy="262" r="15" fill="#ff5f7a"/><path d="M322 270l8-36h18l8 36z" fill="#ffd34d"/>`) + `<g fill="#a8ffd8" opacity=".9">${rep(9, i => `<circle cx="${(i * 71 + 30) % 400}" cy="${(i * 47 + 90) % 230}" r="${3 + i % 3}"/>`)}</g>` },
+  { sky: ['#1d3f78', '#3a6fa8', '#14284f', '#0c1730', '#1b335f'], // 오로라가 뜬 얼어붙은 호수
+    up: `<rect width="400" height="400" fill="#16305f"/><path d="M-10 60Q80 10 170 60T410 30V96Q300 130 200 92T-10 130Z" fill="#57e0b4" opacity=".55"/><path d="M-10 110Q100 70 210 112T410 88V120Q300 150 200 126T-10 158Z" fill="#8f7af0" opacity=".5"/><g fill="#fff">${rep(16, i => `<circle cx="${(i * 79 + 17) % 400}" cy="${(i * 43 + 9) % 150}" r="${1.4 + i % 3 * .6}"/>`)}</g>` + inkG(`<path d="M-10 230L50 130 96 196 160 104 224 206 290 128 340 190 410 120V300H-10Z" fill="#7fa8dc"/><path d="M160 104L136 142 154 138 164 156 178 136 190 146ZM50 130L32 162 48 156 58 170 72 160ZM290 128L272 158 288 152 298 168 314 156Z" fill="#fff"/><path d="M-10 256H410V420H-10Z" fill="#b9dcf4"/><path d="M40 256L70 200 92 256ZM300 256L336 180 366 256Z" fill="#dff3ff"/><path d="M336 180L342 256M70 200L76 256" stroke-width="3"/>`) + `<path d="M20 300l70 14-30 24 60 20M240 286l-40 30 50 14-24 40" stroke="#5f93c4" stroke-width="4" fill="none" stroke-linejoin="round"/>`,
+    dn: `<rect width="400" height="400" fill="#2a5590"/><path d="M0 120L400 76V210H0Z" fill="#7fb4e0"/>` + inkG(`<path d="M-10 220L410 180V420H-10Z" fill="#cfeaf9"/><path d="M-10 286L90 270 140 300 240 262 300 280 410 250M90 270L70 420M240 262L262 420M140 300L160 420" fill="none" stroke-width="3.500"/><path d="M300 230L322 140 348 224ZM346 226L364 170 384 222Z" fill="#eefaff"/><path d="M322 140L326 226" stroke-width="3"/>`) + `<g fill="#fff">${rep(22, i => `<circle cx="${(i * 91 + 23) % 400}" cy="${(i * 59 + 70) % 400}" r="${2 + i % 3 * 1.4}"/>`)}</g>` },
+  { sky: ['#4a1a10', '#a8441a', '#2a120c', '#170b08', '#3a180e'], // 쇳물이 흐르는 대장간
+    up: `<rect width="400" height="400" fill="#4a1c12"/><circle cx="110" cy="190" r="170" fill="#e0561c" opacity=".45"/>` + inkG(`<path d="M-10 400V70Q110-30 230 70V400Z" fill="#6b3a2c"/><path d="M30 400V180Q110 90 190 180V400Z" fill="#2a100a"/><path d="M46 400V250Q60 200 82 230 92 170 118 220 140 180 150 236 176 226 174 270V400Z" fill="#ff8a2a"/><path d="M76 400V300Q90 262 106 288 122 256 142 300V400Z" fill="#ffe07a"/><path d="M250 -10V120M320 -10V90M380 -10V140" stroke-width="7"/><path d="M232 120h36l8 60h-52zM300 90h40v26h-13v70h-14v-70h-13zM362 140h36v22l-18 34-18-34z" fill="#8f98a8"/><path d="M236 300H410V400H236Z" fill="#5a4038"/><path d="M-10 118Q110 10 230 118" fill="none" stroke-width="4"/>`) + `<g fill="#ffd36b">${rep(16, i => `<circle cx="${(i * 67 + 40) % 400}" cy="${(i * 41 + 30) % 300}" r="${2 + i % 3}"/>`)}</g>`,
+    dn: `<rect width="400" height="400" fill="#3a1810"/><path d="M0 120L400 78V200H0Z" fill="#8f3a18"/>` + inkG(`<path d="M-10 230L410 190V420H-10Z" fill="#5f463e"/><path d="M-10 292L410 250M-10 356L410 316" stroke-width="4"/><path d="M-10 268L160 250 220 290 410 268V300L230 324 150 284-10 304Z" fill="#ff7a24"/><path d="M250 214h110q26 2 34-14-4 44-54 46v24h22v22H254v-22h22v-24q-28-4-26-32z" fill="#7d8798"/><path d="M286 176l58-16 8 28-58 16z" fill="#aab4c4"/><path d="M322 190l34 34" stroke-width="10"/>`) + `<g fill="#ffd36b">${rep(14, i => `<circle cx="${(i * 73 + 60) % 400}" cy="${(i * 37 + 90) % 260}" r="${2 + i % 3}"/>`)}</g>` },
+  { sky: ['#2a1a4a', '#3f2f7a', '#170f2e', '#0d081c', '#22173f'], // 끝없이 비치는 거울 회랑
+    up: `<rect width="400" height="400" fill="#1a1238"/>` + inkG(`<path d="M-10-10H410L270 130H130Z" fill="#2a1f52"/><path d="M-10 410H410L270 270H130Z" fill="#372a68"/><path d="M130 130H270V270H130Z" fill="#8f7ae0"/><path d="M160 160H240V240H160Z" fill="#5a45a8"/><path d="M182 182H218V218H182Z" fill="#d8ccff"/>${rep(2, s => rep(3, i => { const X = x => s ? 400 - x : x, a = [2, 52, 94][i], b = [44, 86, 122][i], t = x => x * 1.02 + 6; return `<path d="M${X(a)} ${t(a) + 30}L${X(b)} ${t(b) + 22}V${400 - t(b) - 22}L${X(a)} ${400 - t(a) - 30}Z" fill="${['#9fb8f0', '#7f94d8', '#6476bc'][i]}"/><path d="M${X(a + 10)} ${t(a) + 90}L${X(b - 8)} ${t(b) + 50}M${X(a + 10)} ${t(a) + 130}L${X(b - 8)} ${t(b) + 90}" stroke="#e6ecff" stroke-width="5" stroke-linecap="round"/>`; }))}`) + `<g fill="#d8ccff">${rep(8, i => `<path d="M${(i * 53 + 24) % 400} ${(i * 97 + 20) % 380}l5 9 9 5-9 5-5 9-5-9-9-5 9-5z"/>`)}</g>`,
+    dn: `<rect width="400" height="400" fill="#211747"/><path d="M0 120L400 78V200H0Z" fill="#4a3a94"/>` + inkG(`<path d="M-10 226L410 186V420H-10Z" fill="#6f82cc"/><path d="M-10 288L410 244M-10 360L410 316M60 220L10 420M160 210L140 420M262 200L276 420M352 192L400 420" stroke-width="3.500"/><path d="M286 206V96Q318 62 350 90V200Z" fill="#f0b93a"/><path d="M296 200V102Q318 78 340 98V196Z" fill="#b9ccff"/><path d="M304 150l28-34M308 176l24-30" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`) + `<path d="M40 330l60-8M190 300l70-8M90 390l80-8" stroke="#d8e0ff" stroke-width="5" stroke-linecap="round" opacity=".7"/>` },
+  { sky: ['#3a0d18', '#7a1a22', '#1c0a14', '#0e060c', '#2a0d18'], // 붉은 달 아래 천마의 자리
+    up: `<rect width="400" height="400" fill="#260a18"/><circle cx="106" cy="104" r="92" fill="#e2363f" opacity=".3"/><circle cx="106" cy="104" r="62" fill="#ff5a4a"/><path d="M-10 170q70-20 150 0t150-4 120 4v24q-70 16-140 4t-150 6-130-8z" fill="#5a1a2c" opacity=".8"/>` + inkG(`<path d="M150 400V210L176 150 196 206 222 96 246 196 280 60 314 196 338 96 364 206 384 150 410 210V400Z" fill="#1d1420"/><path d="M212 400V250Q280 190 348 250V400Z" fill="#7c141e"/><path d="M236 400V280Q280 240 324 280V400Z" fill="#b4232c"/><circle cx="280" cy="222" r="15" fill="#ffd34d"/><path d="M-10 330H410V420H-10Z" fill="#37283c"/><path d="M-10 366H410" stroke-width="4"/><path d="M34 330V236h22v94zM104 330V256h20v74z" fill="#2c2036"/><path d="M45 236q-20-22 0-48 20 26 0 48zM114 256q-16-20 0-42 16 22 0 42z" fill="#ff8a2a"/>`),
+    dn: `<rect width="400" height="400" fill="#2a0d1a"/><path d="M0 120L400 76V200H0Z" fill="#7a1a26"/>` + inkG(`<path d="M-10 226L410 186V214L-10 256Z" fill="#6a5a74"/><path d="M-10 252L410 212V420H-10Z" fill="#4a3c54"/><path d="M-10 312L410 272V298L-10 340Z" fill="#6a5a74"/><path d="M-10 384L410 344V370L-10 410Z" fill="#6a5a74"/><path d="M130 240L250 228 300 420H70Z" fill="#b4232c"/><path d="M144 240L236 230 278 420H96Z" fill="#d8392f"/><path d="M336 212V120h26v90z" fill="#2c2036"/><path d="M349 120q-24-26 0-58 24 32 0 58z" fill="#ff8a2a"/>`) + `<g fill="#ff7a4a">${rep(12, i => `<path d="M${(i * 83 + 30) % 400} ${(i * 47 + 90) % 300}l4 7-4 7-4-7z"/>`)}</g>` }
 ];
 
 /* ---------- 스토리: 장마다 상대 하나, 3판 2선승. level은 첫 판의 레벨(0부터)이고 내가 한 판 이기면 두 레벨 오른다. song은 SONGS의 번호라 장끼리 같이 써도 된다 ---------- */
@@ -1149,6 +1201,114 @@ const CHAPTERS = [{
     ['me', '스승님, 조금만 기다리세요!', 'shout', 'joy'],
     ['', '구슬 한 쌍이 빛나고 산문이 열린다.\n어둠 속에서 천마가 천천히 눈을 떴다.']],
   fail: [['foe', '눈이 그치면 내려가라.', 'calm', 'sad'], ['me', '눈은 안 그쳐요. 저도 안 멈추고요!', 'angry', 'think']]
+}, {
+  title: '도깨비 장터', foe: 'dokkae', level: 20, song: 3,
+  intro: [
+    ['', '산문 너머에는 해가 뜨지 않았다.\n안개 속에서 등불 장터가 나타났다.'],
+    ['foe', '오, 산 사람 손님이네!\n지나가려면 내기 한판이다!', 'joy', 'shock'],
+    ['me', '천마를 만나러 왔어.\n스승님도 여기를 지나가셨지?', 'calm', 'think'],
+    ['foe', '그 영감님! 내 방망이까지\n몽땅 따 갔단 말이야!', 'grit', 'joy'],
+    ['me', '역시 스승님이다!', 'joy', 'angry'],
+    ['foe', '그래서 규칙을 바꿨지.\n이 문 안에선 주인이 벽을 더 갖는다!', 'smirk', 'shock'],
+    ['me', '내 벽까지 줄었잖아!\n…좋아, 적은 벽으로 이겨 주지.', 'smirk', 'joy']],
+  won: [['foe', '어라? 내 셈이 틀렸나?\n웃돈을 더 얹어야겠다!', 'shock', 'smirk'], ['me', '얼마든지 얹어 봐.', 'smirk', 'angry']],
+  lost: [['foe', '한 판 벌었다!\n외상은 안 받는다?', 'joy', 'grit'], ['me', '이자까지 쳐서 갚아 줄게.', 'angry', 'smirk']],
+  tied: [['foe', '본전이네! 마지막 판엔\n장터 등불을 전부 건다!', 'shout', 'think'], ['me', '그럼 나는 구슬을 걸게!', 'shout', 'shock']],
+  clear: [
+    ['foe', '우와, 털렸다! 탈탈 털렸어!', 'shock', 'joy'],
+    ['me', '등불은 됐어. 길만 알려 줘.', 'joy', 'think'],
+    ['foe', '착한 손님이네. 그럼 비밀 하나.\n천마는 한 사람이 아니야.', 'think', 'shock'],
+    ['me', '한 사람이 아니라니?', 'shock', 'calm'],
+    ['foe', '이긴 사람이 다음 천마가 되거든.\n…뒤는 네 눈으로 봐.', 'sad', 'think'],
+    ['', '장터 끝에서 찬바람이 불어왔다.\n얼어붙은 호수 위에 누군가 홀로 앉아 있다.']],
+  fail: [['foe', '또 와! 넌 언제나 환영이야!', 'joy', 'sad'], ['me', '다음엔 내가 따 갈 거야…!', 'grit', 'smirk']]
+}, {
+  title: '얼어붙은 호수', foe: 'seolya', level: 22, song: 1,
+  intro: [
+    ['', '소리마저 얼어붙은 호수.\n발을 디딜 때마다 얼음이 울었다.'],
+    ['foe', '…조용히. 얼음이 깨.', 'calm', 'sweat'],
+    ['me', '당신도 천마와 겨루러 왔나요?', 'think', 'calm'],
+    ['foe', '오래전에. 나는 졌고,\n그날부터 이 호수가 되었지.', 'sad', 'shock'],
+    ['me', '그럼 같이 가요.\n제가 천마를 이길게요.', 'calm', 'shock'],
+    ['foe', '그 말을 한 사람이 또 있었어.\n그 사람은 돌아오지 않았고.', 'think', 'grit'],
+    ['me', '그러니까 제가 데리러 가는 거예요!', 'shout', 'angry']],
+  won: [['foe', '얼음에 금이…\n더 두껍게 얼리겠어.', 'shock', 'smirk'], ['me', '녹을 때까지 두드릴게요.', 'smirk', 'angry']],
+  lost: [['foe', '손끝이 얼었구나.\n그만 돌아가.', 'calm', 'grit'], ['me', '손은 얼어도 머리는 뜨거워요!', 'angry', 'shock']],
+  tied: [['foe', '마지막이야.\n호수 바닥까지 얼리겠어.', 'angry', 'think'], ['me', '그럼 봄을 데려올게요!', 'shout', 'shock']],
+  clear: [
+    ['foe', '따뜻해…\n얼음이 녹는 소리는 처음 들어.', 'shock', 'joy'],
+    ['me', '이제 호수 밖으로 나올 수 있어요.', 'joy', 'sad'],
+    ['foe', '그 사람은 나에게 웃으며 말했어.\n“천마의 자리를 없애러 간다.”', 'calm', 'shock'],
+    ['me', '이기러 가신 게 아니었어…?', 'think', 'calm'],
+    ['foe', '다음은 불의 대장간이야.\n그 불은 내 얼음도 녹였지.', 'think', 'calm'],
+    ['', '호수 건너편 하늘이 붉게 물들었다.\n망치 소리가 땅을 울린다.']],
+  fail: [['foe', '봄은… 아직 멀었네.', 'sad', 'sad'], ['me', '에취! …한 번 더 부탁해요.', 'sweat', 'smirk']]
+}, {
+  title: '불의 대장간', foe: 'beomseok', level: 24, song: 0,
+  intro: [
+    ['', '천마의 벽은 모두 이곳에서 태어난다.\n대장장이 범석은 쉬는 법이 없었다.'],
+    ['foe', '비켜! 쇳물 튄다!\n…뭐야, 꼬마잖아?', 'shout', 'shock'],
+    ['me', '꼬마 아니에요.\n천마의 벽을 깨러 왔어요.', 'angry', 'joy'],
+    ['foe', '푸하하! 내가 두드린 벽을?\n여태 금 간 것도 못 봤는데!', 'joy', 'think'],
+    ['me', '그럼 오늘 처음 보시겠네요.', 'smirk', 'shock'],
+    ['foe', '배짱은 마음에 든다!\n새로 뽑은 벽, 전부 맛보여 주마!', 'shout', 'sweat'],
+    ['me', '열다섯 장이나요?!\n…와 봐요!', 'shout', 'smirk']],
+  won: [['foe', '내 벽에 금이 갔다고?\n담금질을 다시 해야겠군!', 'shock', 'joy'], ['me', '몇 번이든 두드려 드릴게요!', 'smirk', 'angry']],
+  lost: [['foe', '쇠는 두들겨야 강해진다!\n너도 그렇고!', 'joy', 'grit'], ['me', '그럼 저, 많이 강해졌어요.', 'angry', 'smirk']],
+  tied: [['foe', '화로에 남은 불을 다 쓴다!\n마지막 한 판!', 'shout', 'think'], ['me', '저도 남은 힘을 다 쓸게요!', 'shout', 'joy']],
+  clear: [
+    ['foe', '깨졌다! 내 최고의 벽이 깨졌어!\n으하하, 속이 다 시원하구나!', 'joy', 'shock'],
+    ['me', '안 화나세요?', 'sweat', 'joy'],
+    ['foe', '이 벽들은 사람을 가두는 데 쓰였다.\n나도 누가 깨 주길 기다렸지.', 'sad', 'calm'],
+    ['foe', '자, 네 구슬도 달궈 뒀다.\n거울 회랑에서는 너 자신을 조심해라.', 'think', 'shock'],
+    ['me', '저 자신을요…?', 'think', 'calm'],
+    ['', '대장간 뒤로 거울로 된 복도가 이어졌다.\n거울 속의 가온이 먼저 웃었다.']],
+  fail: [['foe', '덜 달궈졌군! 식기 전에 다시 와라!', 'joy', 'sad'], ['me', '벌써 다시 뜨거워졌어요!', 'angry', 'smirk']]
+}, {
+  title: '거울 회랑', foe: 'heukyeong', level: 26, song: 2,
+  intro: [
+    ['', '끝없이 이어지는 거울 속에서\n그림자 하나가 걸어 나왔다.'],
+    ['foe', '안녕, 가온.\n아니, 나도 가온인가?', 'smirk', 'shock'],
+    ['me', '내 얼굴…! 넌 누구야?', 'shock', 'joy'],
+    ['foe', '흑영. 네가 삼킨 두려움이지.\n네 다음 수는 전부 알고 있어.', 'smirk', 'grit'],
+    ['me', '난 두려운 거 없어.', 'angry', 'joy'],
+    ['foe', '거짓말. 스승님이 너를 두고 간 게\n네가 약해서일까 봐 무섭잖아.', 'think', 'shock'],
+    ['me', '…그래, 무서워.\n그래도 앞으로 갈 거야!', 'shout', 'shock']],
+  won: [['foe', '내가 모르는 수를 뒀어…?\n네 벽을 더 뺏어야겠네.', 'shock', 'smirk'], ['me', '방금 배운 수거든.', 'smirk', 'angry']],
+  lost: [['foe', '봐, 넌 너를 못 이겨.', 'joy', 'sad'], ['me', '어제의 나는 매일 이겨 왔어.', 'angry', 'shock']],
+  tied: [['foe', '마지막이야.\n지는 쪽이 거울 속에 남는 거야.', 'angry', 'think'], ['me', '아니, 둘 다 나갈 거야!', 'shout', 'shock']],
+  clear: [
+    ['foe', '졌네. 이제 난 사라지는 건가.', 'sad', 'calm'],
+    ['me', '왜 사라져? 너도 나잖아.\n같이 가자.', 'joy', 'shock'],
+    ['foe', '…바보. 두려움을 데려가는 사람은\n처음 봤어.', 'sweat', 'joy'],
+    ['foe', '그럼 하나 알려 줄게.\n천마의 가면은 진 사람이 벗겨 줄 수 없어.', 'think', 'think'],
+    ['me', '이긴 사람만 벗길 수 있다는 거네.', 'angry', 'calm'],
+    ['', '거울이 모두 깨지고 붉은 달이 떠올랐다.\n계단 끝, 가면을 쓴 이가 앉아 있다.']],
+  fail: [['foe', '거울은 거짓말을 안 해.', 'smirk', 'sad'], ['me', '그럼 이기는 내 모습도 비춰 줘!', 'grit', 'smirk']]
+}, {
+  title: '천마의 자리', foe: 'cheonma', level: 28, song: 5,
+  intro: [
+    ['', '붉은 달 아래 단 하나의 자리.\n앉은 이는 이긴 자이자, 갇힌 자였다.'],
+    ['foe', '여기까지 온 벽술사는\n네가 두 번째다.', 'calm', 'grit'],
+    ['me', '첫 번째는 제 스승님이죠.\n어디 계세요!', 'shout', 'calm'],
+    ['foe', '그자는 나를 이겼고,\n그래서 돌아가지 못했다.', 'think', 'shock'],
+    ['me', '…그 앉은 자세.\n설마…', 'shock', 'think'],
+    ['foe', '말은 필요 없다. 벽으로 답해라.\n지면 이 문은 영원히 닫힌다!', 'shout', 'sad'],
+    ['me', '그럼 이겨서 문을 열게요.\n꼭 데리고 나갈 겁니다!', 'angry', 'angry']],
+  won: [['foe', '가면에 금이…\n이제 남은 힘을 모두 꺼내겠다.', 'shock', 'smirk'], ['me', '저도 배운 걸 전부 꺼낼게요!', 'angry', 'angry']],
+  lost: [['foe', '돌아가라, 가온아.\n아직 늦지 않았다.', 'sad', 'shock'], ['me', '제 이름을… 역시!\n절대 안 돌아가요!', 'shout', 'calm']],
+  tied: [['foe', '마지막 한 판.\n내가 가르친 것을 넘어서 보아라.', 'think', 'angry'], ['me', '네, 스승님. 갑니다!', 'shout', 'smirk']],
+  clear: [
+    ['', '가면이 두 조각으로 갈라져 떨어졌다.\n익숙한 얼굴이 웃고 있었다.'],
+    ['foe', '많이 컸구나, 가온아.', 'joy', 'shock', 'master'],
+    ['me', '스승님…! 왜 말씀 안 하셨어요!', 'sad', 'sad'],
+    ['foe', '천마는 이긴 자를 자리에 가둔다.\n너까지 앉게 할 수는 없었다.', 'sad', 'grit'],
+    ['me', '그럼 아무도 안 앉으면 되잖아요.\n이 자리, 길로 만들어요!', 'shout', 'shock'],
+    ['foe', '허허, 그 수는 나도 못 봤구나.', 'joy', 'joy'],
+    ['', '두 사람이 함께 벽을 눕히자\n천마의 자리는 집으로 가는 다리가 되었다.'],
+    ['me', '스승님, 돌아가면 한 판 두실래요?', 'joy', 'smirk'],
+    ['foe', '좋지. 이번에는 봐주지 않으마.', 'smirk', 'joy']],
+  fail: [['foe', '그래, 그대로 돌아가거라.\n…그게 맞다.', 'sad', 'sad'], ['me', '안 가요.\n스승님을 두고는 안 가요!', 'grit', 'shock']]
 }];
 // 대국 중 대사: 상황마다 [대사, 표정]. good 2칸, strong 3~5칸, crush 6칸 이상
 const LINES = {
@@ -1187,6 +1347,36 @@ const LINES = {
     strong: [['무너져라!', 'shout'], ['태산 누르기!', 'shout'], ['꿇어라!', 'shout']], crush: [['산문 봉쇄!!', 'shout']],
     hurt: [['크윽… 제법이다!', 'grit'], ['이 벽을 뚫는다고?!', 'shock'], ['스승님의 수…!', 'shock']], miss: [['…손이 얼었군.', 'sweat'], ['내가 실수를…?', 'sweat']],
     mock: [['가볍다.', 'smirk'], ['그 정도냐!', 'smirk']], near: [['끝이 보인다.', 'smirk']], clutch: [['전력으로 간다!', 'angry']], win: [['아직 이르다.', 'smirk']], lose: [['내가… 졌다고?', 'shock']], idle: 'calm'
+  },
+  dokkae: {
+    start: [['내기 시작이다!', 'joy'], ['방망이 나와라, 뚝딱!', 'shout']], good: [['통행세 추가요!', 'smirk'], ['거긴 외상 금지!', 'joy'], ['길을 샀지롱!', 'smirk']],
+    strong: [['벽 나와라, 뚝딱!', 'shout'], ['바가지 씌우기!', 'shout'], ['도깨비 씨름이다!', 'shout']], crush: [['장터 문 닫는다!!', 'shout']],
+    hurt: [['으악, 밑졌다!', 'shock'], ['내 방망이 어딨어!', 'grit'], ['그런 흥정이 어딨어!', 'shock']], miss: [['앗, 거스름돈을…', 'sweat'], ['메밀묵 생각하다가…', 'sweat']],
+    mock: [['고맙습니다, 손님!', 'joy'], ['완전 바가지 썼네!', 'smirk']], near: [['대박이 보인다!', 'joy']], clutch: [['판돈을 두 배로!', 'angry']], win: [['오늘 장사 끝!', 'joy']], lose: [['쫄딱 망했다…', 'sad']], idle: 'smirk'
+  },
+  seolya: {
+    start: [['얼어붙어라.', 'calm'], ['…눈이 온다.', 'think']], good: [['거긴 살얼음이야.', 'smirk'], ['한 겹 더.', 'calm'], ['발자국이 끊겼네.', 'smirk']],
+    strong: [['얼음 장벽!', 'shout'], ['한파가 온다!', 'shout'], ['길을 얼린다!', 'shout']], crush: [['영원한 겨울이다!!', 'shout']],
+    hurt: [['금이 갔어…?!', 'shock'], ['뜨거워…!', 'grit'], ['얼음이 녹잖아!', 'shock']], miss: [['…미끄러졌어.', 'sweat'], ['눈보라 때문이야.', 'sweat']],
+    mock: [['발밑을 조심해.', 'smirk'], ['꽁꽁 얼었네.', 'joy']], near: [['고요가 온다.', 'smirk']], clutch: [['숨도 얼려 주지!', 'angry']], win: [['또 겨울이네.', 'calm']], lose: [['봄…인가.', 'shock']], idle: 'calm'
+  },
+  beomseok: {
+    start: [['불 지펴라!', 'shout'], ['망치 들었다!', 'smirk']], good: [['땅! 한 장 뽑았다!', 'joy'], ['튼튼하지?', 'smirk'], ['거긴 용접했다.', 'smirk']],
+    strong: [['무쇠 벽이다!', 'shout'], ['망치 맛을 봐라!', 'shout'], ['쇳물 붓는다!', 'shout']], crush: [['용광로 폭발!!', 'shout']],
+    hurt: [['내 벽을 돌아간다고?!', 'shock'], ['크으, 뜨끈하다!', 'grit'], ['담금질이 덜 됐나!', 'shock']], miss: [['앗 뜨거! 헛쳤다!', 'sweat'], ['망치가 빗나갔군…', 'sweat']],
+    mock: [['고철이구먼!', 'joy'], ['물렁하다, 물렁해!', 'smirk']], near: [['마무리 망치질이다!', 'joy']], clutch: [['불꽃 튀는구나!', 'angry']], win: [['명품이 나왔다!', 'joy']], lose: [['부러졌다…!', 'sad']], idle: 'smirk'
+  },
+  heukyeong: {
+    start: [['난 너를 알아.', 'smirk'], ['거울을 봐, 가온.', 'calm']], good: [['네 생각 그대로네.', 'smirk'], ['거기 올 줄 알았어.', 'smirk'], ['그 길은 허상이야.', 'joy']],
+    strong: [['그림자 벽!', 'shout'], ['네 수를 돌려주지!', 'shout'], ['어둠에 갇혀라!', 'shout']], crush: [['거울 감옥이다!!', 'shout']],
+    hurt: [['예측이 빗나가…?', 'shock'], ['윽, 빛이…!', 'grit'], ['그건 내 수였어!', 'shock']], miss: [['네 실수를 따라 했어.', 'sweat'], ['상이 흔들렸네…', 'sweat']],
+    mock: [['망설였지?', 'joy'], ['겁먹은 수네.', 'smirk']], near: [['거울 밖이 보여!', 'joy']], clutch: [['누가 진짜인지 정하자!', 'angry']], win: [['내가 진짜였네.', 'smirk']], lose: [['거울이… 깨진다…', 'shock']], idle: 'smirk'
+  },
+  cheonma: {
+    start: [['오너라.', 'calm'], ['이 자리의 무게를 보여 주마.', 'angry']], good: [['닫혔다.', 'calm'], ['길은 없다.', 'smirk'], ['돌아가거라.', 'think']],
+    strong: [['하늘을 가른다!', 'shout'], ['무릎 꿇어라!', 'shout'], ['붉은 달의 벽!', 'shout']], crush: [['천지봉쇄!!', 'shout']],
+    hurt: [['가면이 울린다…!', 'grit'], ['그 수를… 기억한다고?', 'shock'], ['훌륭하… 크윽!', 'grit']], miss: [['…손이 떨리는군.', 'sweat'], ['잠시 옛 생각을…', 'sad']],
+    mock: [['그렇게 가르쳤더냐.', 'smirk'], ['아직 멀었다.', 'smirk']], near: [['곧 문이 닫힌다.', 'calm']], clutch: [['전부 걸어라!', 'shout']], win: [['돌아가거라. 제발.', 'sad']], lose: [['드디어… 졌구나.', 'joy']], idle: 'calm'
   }
 };
 // 친구와 대전에서 직접 눌러 보내는 말: 인사, 재촉, 칭찬, 놀리기, 놀람, 엄살, 기합, 한 판 더
@@ -1242,7 +1432,7 @@ function scene(list, foe, then) {
 }
 function nextCut() {
   if (!cut) return; const c = cut, l = c.list[++c.i]; if (!l) return endCut();
-  const [who, text, m, other] = l, p = who === 'foe' ? 1 : 0; if (who) { c.m[p] = m; if (other) c.m[1 - p] = other; }
+  const [who, text, m, other, as] = l, p = who === 'foe' ? 1 : 0; if (as) c.foe = as; if (who) { c.m[p] = m; if (other) c.m[1 - p] = other; }
   $('vf').innerHTML = bust(c.foe, c.m[1]); $('vm').innerHTML = bust('me', c.m[0]);
   $('vn').dataset.who = who || 'none'; $('vt').textContent = text; $('vb').className = who ? p ? 'vfoe' : 'vme' : 'vnar'; $('vname').textContent = who ? CAST[p ? c.foe : 'me'].n : '';
   if (!calm) { $('vb').animate([{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], { duration: 180 }); if (who) $(p ? 'vf' : 'vm').animate([{ transform: 'scale(1)' }, { transform: `scale(${m === 'shout' ? 1.09 : 1.03})` }, { transform: 'scale(1)' }], { duration: 260 }); }
@@ -1260,8 +1450,8 @@ function startStory(ch = 0) {
 // 새 판의 배치만 만든다. 첫 판은 내가, 다음부터는 번갈아 먼저 둔다
 function stage(st) {
   epoch++; busy = false; drop(); fxStop(); const c = CHAPTERS[st.ch]; Object.assign(st, { near: [0, 0], clutch: 0 });
-  const lv = Math.min(19, c.level + st.w * 2), f = st.n % 2;
-  g = { s: E.fresh(f), seed: newSeed(lv, f), f, log: [], full: null, lv, story: st, hist: [], seen: {}, hints: 1, undos: 1, over: false, last: -1, pop: -1, counted: true };
+  const lv = Math.min(E.LEVEL.length - 1, c.level + st.w * 2), f = st.n % 2;
+  g = { s: E.fresh(f, lv), seed: newSeed(lv, f), f, log: [], full: null, lv, story: st, hist: [], seen: {}, hints: 1, undos: 1, over: false, last: -1, pop: -1, counted: true };
   block = E.blockOf(g.s.walls); dress(); draw(); saveStory(true);
 }
 const dress = () => { document.body.classList.add('story'); $('pf').classList.toggle('unk', unknown(1)); PLACES[placeNo()].sky.forEach((c, i) => document.body.style.setProperty('--s' + i, c)); $('ttl').textContent = g.story ? `${g.story.ch + 1}장 ${chap().title}` : '블로케이드'; [0, 1].forEach(p => mood(p, LINES[castOf(p)].idle)); };
@@ -1276,7 +1466,7 @@ function advance(st, w) {
   if (w === 2) return again();
   if (st.w > 1) { store.set('cleared', [...new Set([...clearedList(), st.ch])]); return scene(c.clear, c.foe, () => {
     saveStory(false); const more = CHAPTERS[st.ch + 1], how = `${st.w} 대 ${st.l}${st.l ? '' : '으'}로 이겼습니다.${st.max > 1 ? ` 가장 강한 한 방은 +${st.max}칸이었습니다.` : ''}`;
-    if (more) card(`${st.ch + 1}장 통과`, `${how}\n다음은 ${st.ch + 2}장 ‘${more.title}’입니다.`, () => startStory(st.ch + 1), '다음 장으로'); else card('1부 끝', `${how}\n산문 너머의 이야기는 아직 쓰이지 않았습니다.`, () => { newGame(opt.lv); openChapters(); }, '장 고르기');
+    if (more) card(`${st.ch + 1}장 통과`, `${how}\n다음은 ${st.ch + 2}장 ‘${more.title}’입니다.`, () => startStory(st.ch + 1), '다음 장으로'); else card('이야기 끝', `${how}\n가온은 스승과 함께 집으로 돌아갔습니다.`, () => { newGame(opt.lv); openChapters(); }, '장 고르기');
   }); }
   if (st.l > 1) return scene(c.fail, c.foe, () => { saveStory(false); card('여기까지', `${st.w} 대 ${st.l}로 졌습니다. 도전은 몇 번이든 할 수 있습니다.`, () => startStory(st.ch), '다시 도전'); });
   scene(st.w && st.l ? c.tied : w ? c.lost : c.won, c.foe, again);
@@ -1285,7 +1475,7 @@ function advance(st, w) {
 function resumeStory(d) {
   const { on, ...o } = d; if (!CHAPTERS[o.story?.ch] || o.story.w > 1 || o.story.l > 1) return false;
   leaveDuel(); epoch++; busy = false; drop(); fxStop(); document.querySelectorAll('dialog[open]').forEach(x => x.close());
-  if (o.over || !o.hist.length && !o.s.turn && o.s.left[0] + o.s.left[1] === 20) { stage(o.story); bgmPlay('battle'); round(); return true; }
+  if (o.over || !o.hist.length && !o.s.turn && o.s.left.join() === E.wallsOf(o.lv).join()) { stage(o.story); bgmPlay('battle'); round(); return true; }
   g = { ...o, pop: -1 }; block = E.blockOf(g.s.walls); dress(); if (!g.s.turn) g.hist.pop(); bgmPlay('battle'); next(true); return true;
 }
 
@@ -1293,7 +1483,7 @@ function resumeStory(d) {
 const clearedList = () => { const a = store.get('cleared', []), o = store.get('story', null)?.story; return [...(Array.isArray(a) ? a : []), ...(o?.w > 1 ? [o.ch] : [])]; };
 function openChapters() {
   const done = clearedList(), o = g.story ? { story: g.story } : store.get('story', null), st = o?.story, live = st && st.w < 2 && st.l < 2 && CHAPTERS[st.ch] ? st.ch : -1, next = CHAPTERS.findIndex((_, i) => !done.includes(i));
-  $('clist').innerHTML = CHAPTERS.map((c, i) => `<button data-ch="${i}"${i === (live < 0 ? next : live) ? ' class="now"' : ''}><svg viewBox="0 0 200 200" aria-hidden="true">${bust(c.foe, done.includes(i) ? 'sad' : 'calm')}</svg><span><b>${i + 1}장 ${c.title}</b><small>${CAST[c.foe].n}, 레벨 ${c.level + 1}부터</small></span><em>${i === live ? `이어하기<br>${st.w} 대 ${st.l}` : done.includes(i) ? '통과' : ''}</em></button>`).join('');
+  $('clist').innerHTML = CHAPTERS.map((c, i) => `<button data-ch="${i}"${i === (live < 0 ? next : live) ? ' class="now"' : ''}><svg viewBox="0 0 200 200" aria-hidden="true">${bust(c.foe, done.includes(i) ? 'sad' : 'calm')}</svg><span><b>${i + 1}장 ${c.title}</b><small>${CAST[c.foe].n}, 레벨 ${c.level + 1}부터${c.level > 19 ? `, 벽 ${E.wallsOf(c.level).join(' 대 ')}` : ''}</small></span><em>${i === live ? `이어하기<br>${st.w} 대 ${st.l}` : done.includes(i) ? '통과' : ''}</em></button>`).join('');
   $('clist').onclick = e => { const b = e.target.closest('button'); if (!b) return; audio(); const i = +b.dataset.ch; if (i === live) { if (g.story) return $('dc').close(); if (resumeStory(o)) return; } startStory(i); };
   $('dw').close(); $('dc').showModal();
 }
@@ -1640,7 +1830,7 @@ $('vn').onkeydown = e => { if (cut && (e.key === 'Enter' || e.key === ' ') && !e
 $('vcx').onclick = e => { e.stopPropagation(); $('vn').close(); newGame(opt.lv); $('home').click(); };
 addEventListener('pointerdown', () => { if (act2() && Bgm.mode !== 'off' && !Bgm.buf) bgmPlay(Bgm.mode); }, true); $('ea').onclick = () => g.duel ? rematch() : newGame(g.lv + ($('ea').textContent === '다시 두기' ? 0 : 1));
 $('home').onclick = $('ew').onclick = () => {
-  $('end').close(); $('who').innerHTML = FOES.map((f, i) => { const r = rec[i]; return `<button data-i="${i}" class="${i === g.lv ? 'cur' : ''}${r?.[0] ? ' won' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true">${face(f)}</svg><b>${f.n}</b><small>레벨 ${i + 1}</small><small>${r ? `${r[0]}승 ${r[1]}패` : '&nbsp;'}</small></button>`; }).join('');
+  $('end').close(); $('who').innerHTML = FOES.map((f, i) => { const r = rec[i]; return `<button data-i="${i}" class="${i === g.lv ? 'cur' : ''}${r?.[0] ? ' won' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true">${face(f)}</svg><b>${f.n}</b><small>레벨 ${i + 1}</small><small>${r ? `${r[0]}승 ${r[1]}패` : i > 19 ? `벽 ${E.wallsOf(i).join(' 대 ')}` : '&nbsp;'}</small></button>`; }).join('');
   const top = Math.max(-1, ...Object.keys(rec).filter(k => rec[k][0]).map(Number)); $('lvs').textContent = top < 0 ? '이긴 상대는 초록색으로 바뀝니다.' : `지금까지 레벨 ${top + 1}까지 이겼습니다.`;
   $('cc').checked = !!opt.coach; $('bs').textContent = '스토리'; $('dw').showModal(); $('who').querySelector('.cur').scrollIntoView({ block: 'nearest' });
 };
