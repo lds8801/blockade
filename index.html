@@ -98,7 +98,7 @@ dialog p{color:#d8d0c3}
 #pf.unk{filter:brightness(0);opacity:.45}.story #state.away{color:#f3d9c8}
 #pv{display:flex;align-items:center;gap:14px;height:124px;margin-top:10px}#pv svg{flex:none;width:112px;height:112px;overflow:visible;align-self:flex-end}#pv div{min-width:0}#pv b{font-size:20px}#pv small{display:block;font-size:14px;color:var(--soft)}
 #pv q{display:inline-block;quotes:none;margin-top:8px;background:#fffdf6;color:#1b1016;border:3px solid #1b1016;border-radius:14px;padding:4px 11px;font-size:15px;font-weight:700;line-height:1.35}
-#pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 14px}#pick button{padding:6px 2px 8px;border-radius:14px;background:#383330;border:3px solid transparent;color:var(--ink);font-size:15px;font-weight:700;overflow:hidden}#pick button[aria-pressed=true]{border-color:var(--me);background:#4a3632}#pick svg{display:block;width:64px;height:64px;margin:0 auto 4px}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 14px}.pick button{padding:6px 2px 8px;border-radius:14px;background:#383330;border:3px solid transparent;color:var(--ink);font-size:15px;font-weight:700;overflow:hidden}.pick button[aria-pressed=true]{border-color:var(--me);background:#4a3632}.pick svg{display:block;width:64px;height:64px;margin:0 auto 4px}
 #clist{display:grid;gap:8px;margin-top:14px}#clist button{display:flex;align-items:center;gap:12px;min-height:72px;padding:6px 14px 6px 8px;border-radius:14px;background:#383330;border:2px solid transparent;text-align:left;color:var(--ink)}#clist .now{border-color:var(--me)}#clist svg{flex:none;width:60px;height:60px}#clist span{flex:1;min-width:0}#clist b{display:block;font-size:17px}#clist small{font-size:14px;color:var(--soft)}#clist em{flex:none;font-style:normal;font-size:14px;color:#a9ec7f;text-align:right}
 #vn{width:min(100vw,560px);height:100dvh;max-width:none;max-height:none;padding:0;border-radius:0;overflow:hidden;background:#1b1016;cursor:pointer;user-select:none;-webkit-user-select:none}
 #vn .pan{position:absolute;inset:0;overflow:hidden;transition:filter .2s}
@@ -119,13 +119,19 @@ dialog p{color:#d8d0c3}
 #vn.card #vb,#vn.card #vtip,#vn.card #vskip{display:none}
 @media(max-width:380px),(max-height:620px){.bf{bottom:30px;max-width:min(300px,100vw - 142px)}}
 @media(max-width:380px){.bm{bottom:45px}}
-@media(max-height:600px){#pv{height:98px;margin-top:4px}#pv svg{width:92px;height:92px}#pv b{font-size:18px;line-height:1.2}#pv small{line-height:1.25}#pv q{margin-top:4px;padding:2px 9px;font-size:14px;line-height:1.25}#pick{margin:8px 0 10px}#pick svg{width:56px;height:56px}#pick button{padding:4px 2px 5px}}
+@media(max-height:600px){#pv{height:98px;margin-top:4px}#pv svg{width:92px;height:92px}#pv b{font-size:18px;line-height:1.2}#pv small{line-height:1.25}#pv q{margin-top:4px;padding:2px 9px;font-size:14px;line-height:1.25}.pick{margin:8px 0 10px}.pick svg{width:56px;height:56px}.pick button{padding:4px 2px 5px}}
 @media(max-width:350px){.story #say{font-size:13px;letter-spacing:-.03em}.bub{font-size:14px}.bub.loud{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.story .bust .eyes,.fxm{animation:none!important}}
 .duel nav em{display:none}
+/* 친구 대전에서는 쓸 수 없는 힌트 자리에 대사 단추가 들어간다 */
+#bt,.duel #bh{display:none}.duel #bt{display:block}
+#qs{position:fixed;inset:0;z-index:6;cursor:default}#qs div{position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,calc(100vw - 20px));display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px;border-radius:18px;background:#26221e;border:2px solid var(--line);box-shadow:0 12px 30px #000b}
+#qs button{min-height:46px;padding:4px 8px;border-radius:14px;background:#fffdf6;color:#1b1016;border:3px solid #1b1016;font-size:15px;font-weight:700;line-height:1.25}#qs button.loud{background:#ffe04a}#qs button:active{transform:scale(.96)}
+#eq{height:40px;margin-top:8px}#eq span{display:inline-block;max-width:100%;background:#fffdf6;color:#1b1016;border-radius:14px;padding:5px 12px;font-size:15px;font-weight:700;line-height:1.35}
+@media(max-width:350px){#qs button{font-size:14px;padding:4px 5px}#eq span{font-size:14px}}
 #link{width:100%;min-height:48px;border-radius:12px;border:1.500px solid var(--line);background:#171513;color:var(--ink);font:inherit;padding:0 12px;margin-top:14px;user-select:text;-webkit-user-select:text}
 #join{display:flex;gap:8px;margin-top:8px}#join input{flex:1;min-height:48px;border-radius:12px;border:1.500px solid var(--line);background:#171513;color:var(--ink);font:inherit;padding:0 12px}#join .btn{flex:none;min-width:72px}
-#dv h3{font-size:16px;margin:20px 0 0}.err{color:#ff9d92;font-size:15px;min-height:1.5em;margin-top:6px}
+#dv .row{margin-top:0}#dv .pick svg{width:58px;height:58px}#dv h3{font-size:16px;margin:20px 0 0}.err{color:#ff9d92;font-size:15px;min-height:1.5em;margin-top:6px}
 .tip{font-size:14px;color:var(--soft);margin-top:12px}#code{color:var(--ink);font-size:16px;letter-spacing:.06em}
 #lvs{font-size:15px;color:var(--soft);margin:-6px 0 12px}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid #3b352f}
@@ -148,6 +154,7 @@ ul{margin:14px 0 0;padding-left:20px;color:#d8d0c3}li{margin-bottom:5px}
 <nav>
 <button id="bo"><svg viewBox="0 0 28 28"><path d="M3 6h22M3 14h22M3 22h22" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>옵션</button>
 <button id="br"><svg viewBox="0 0 28 28"><path d="M7 26V3h15l-3 6 3 6H7" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round"/></svg>기권</button>
+<button id="bt" aria-haspopup="true"><svg viewBox="0 0 28 28"><path d="M6 4h16a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-8l-6 5v-5H6a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Z" fill="currentColor"/><path d="M8.500 12h.01M14 12h.01M19.500 12h.01" stroke="#171513" stroke-width="3.200" stroke-linecap="round"/></svg>대사</button>
 <button id="bh"><svg viewBox="0 0 28 28"><path d="M14 2a9 9 0 0 0-5 16.500V21h10v-2.500A9 9 0 0 0 14 2ZM9 24h10" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>힌트<em id="nh"></em></button>
 <button id="bu"><svg viewBox="0 0 28 28"><path d="M11 4v5c9 0 14 5 14 15M11 9H9" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/><path d="M12 2v14L2 9z" fill="currentColor"/></svg>무르기<em id="nu"></em></button>
 </nav>
@@ -155,11 +162,11 @@ ul{margin:14px 0 0;padding-left:20px;color:#d8d0c3}li{margin-bottom:5px}
 <div id="float" hidden></div>
 
 <dialog id="dw" aria-labelledby="dwt"><h2 id="dwt">무엇을 할까요?</h2><div class="modes"><button class="btn go" id="bs">스토리</button><button class="btn" id="bv">친구와 대전</button></div><label class="chk"><input type="checkbox" id="cc"><span><b>훈수 모드</b><small>내 차례가 되고 5초 뒤에, 다음에 둘 수를 판 위에 반투명하게 보여 줍니다. 무르기도 무제한입니다. 모든 레벨과 스토리에서 쓸 수 있습니다.</small></span></label><p id="lvs"></p><div class="who" id="who"></div><div class="row"><button class="btn" data-close>돌아가기</button></div></dialog>
-<dialog id="dv" aria-labelledby="dvt"><h2 id="dvt">친구와 대전</h2><p>캐릭터를 고르고 초대 링크를 만들어 친구에게 보내세요. 둘 다 접속하면 바로 두고, 아니면 한 수씩 링크를 주고받으며 둡니다.</p>
+<dialog id="dv" aria-labelledby="dvt"><h2 id="dvt">친구와 대전</h2><p>내 캐릭터를 고르고 초대 링크를 보내세요. 친구는 링크를 열어 자기 캐릭터를 고릅니다.</p><div class="pick" id="pick2" role="group" aria-label="내 캐릭터"></div>
 <div class="row"><button class="btn go" id="host">초대 링크 만들기</button></div><div class="row" id="backrow" style="margin-top:8px" hidden><button class="btn" id="resume">두던 대전 이어하기</button></div>
 <h3>초대를 받았다면</h3><form id="join"><input id="jin" aria-label="받은 링크나 코드" placeholder="받은 링크나 코드" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">입장</button></form><p class="err" id="jerr" role="alert"></p>
 <div class="row" style="margin-top:4px"><button class="btn" data-close>닫기</button></div></dialog>
-<dialog id="dp" aria-labelledby="dpt"><h2 id="dpt">내 캐릭터 고르기</h2><p id="dpp"></p><div id="pv" aria-live="polite"><svg viewBox="0 0 200 200" aria-hidden="true"></svg><div><b></b><small></small><q></q></div></div><div id="pick"></div><div class="row"><button class="btn go" id="pgo"></button></div></dialog>
+<dialog id="dp" aria-labelledby="dpt"><h2 id="dpt">내 캐릭터 고르기</h2><p id="dpp"></p><div id="pv" aria-live="polite"><svg viewBox="0 0 200 200" aria-hidden="true"></svg><div><b></b><small></small><q></q></div></div><div class="pick" id="pick"></div><div class="row"><button class="btn go" id="pgo"></button></div></dialog>
 <dialog id="ds" aria-labelledby="dst"><h2 id="dst">친구 초대</h2><p id="dsp"></p><input id="link" readonly aria-label="보낼 링크"><div class="row" style="margin-top:8px"><button class="btn" data-close>닫기</button><button class="btn go" id="copy">링크 복사</button></div><p class="tip">대전 코드 <b id="code"></b></p></dialog>
 <dialog id="dc" aria-labelledby="dct"><h2 id="dct">스토리</h2><p>세 판 중 두 판을 먼저 이기면 다음 장으로 갑니다.</p><div id="clist"></div><div class="row"><button class="btn" data-close>닫기</button></div></dialog>
 <dialog id="vn" aria-label="이야기"><div class="pan up"><svg id="bgu" viewBox="0 0 400 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><svg id="vf" viewBox="0 0 200 200" aria-hidden="true"></svg></div><div class="pan dn"><svg id="bgd" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><svg id="vm" viewBox="0 0 200 200" aria-hidden="true"></svg></div><div id="vb" aria-live="polite"><b id="vname"></b><p id="vt"></p></div><button id="vskip">건너뛰기</button><span id="vtip">화면을 누르면 다음</span><div id="vc" hidden><h2 id="vct"></h2><p id="vcp"></p><div class="row"><button class="btn" id="vcx"></button><button class="btn go" id="vcg"></button></div></div></dialog>
@@ -172,7 +179,8 @@ ul{margin:14px 0 0;padding-left:20px;color:#d8d0c3}li{margin-bottom:5px}
 <ul><li>빨간 공을 맨 윗줄에 먼저 올리면 이깁니다. 상대는 맨 아랫줄로 내려옵니다.</li><li>차례마다 공을 한 칸 옮기거나 벽을 하나 놓습니다.</li><li>벽은 두 칸 길이이며 겹치거나 교차할 수 없습니다. 상대든 나든 누군가의 길이 완전히 끊기는 자리에는 놓을 수 없습니다.</li><li>상대 공과 맞닿으면 뛰어넘습니다. 뒤가 막혀 있으면 비스듬히 비켜 갑니다.</li><li>벽이 상대 길을 많이 늘릴수록 이펙트와 소리가 커집니다.</li><li>같은 배치가 세 번 나오면 무승부입니다.</li></ul>
 <div class="row"><button class="btn" data-close>닫기</button><button class="btn go" id="fresh">새 게임</button></div></dialog>
 <dialog id="dr" aria-labelledby="drt"><h2 id="drt">기권할까요?</h2><p>이 판은 패배로 기록됩니다.</p><div class="row"><button class="btn" data-close>계속 두기</button><button class="btn go" id="giveup">기권</button></div></dialog>
-<dialog id="end" aria-labelledby="et"><svg id="ef" viewBox="0 0 100 100" aria-hidden="true"></svg><h2 id="et"></h2><p id="ep"></p><div class="row"><button class="btn" id="ew">상대 바꾸기</button><button class="btn go" id="ea">다시 두기</button></div><div class="row" style="margin-top:8px"><button class="btn" id="ec">캐릭터 바꾸기</button><button class="btn" data-close>판 보기</button></div></dialog>
+<dialog id="end" aria-labelledby="et"><svg id="ef" viewBox="0 0 100 100" aria-hidden="true"></svg><h2 id="et"></h2><p id="ep"></p><p id="eq" aria-live="polite"></p><div class="row"><button class="btn" id="ew">상대 바꾸기</button><button class="btn go" id="ea">다시 두기</button></div><div class="row" style="margin-top:8px"><button class="btn" id="ec">캐릭터 바꾸기</button><button class="btn" data-close>판 보기</button></div><div class="row" id="er" style="margin-top:8px"><button class="btn" id="et2">대사 보내기</button></div></dialog>
+<div id="qs" role="group" aria-label="보낼 대사" hidden><div></div></div>
 
 <!-- 규칙과 AI. 같은 코드를 Web Worker에서도 실행한다. -->
 <script id="engine">
@@ -583,7 +591,7 @@ function draw() {
   dim('bh', !on, g.over || !g.hints); $('nh').textContent = g.hints;
   const free = !!opt.coach && !g.duel;
   dim('bu', busy, !(free || g.undos) || !!g.story && g.over || g.hist.length < (g.over || busy ? 1 : 2)); $('nu').textContent = free ? '∞' : g.undos;
-  dim('br', !!g.duel && !on, g.over);
+  dim('br', !!g.duel && !on, g.over); dim('bt', false, !!g.duel && (!live || !!g.duel.watch)); if ($('bt').disabled) shutSay(); $('et2').disabled = $('bt').disabled; $('et2').style.opacity = $('bt').disabled ? .4 : '';
 }
 const frame = (w, c, op = 1) => { const [x, y, a, b] = box(w); return `<rect x="${x - 2.5}" y="${y - 2.5}" width="${a + 5}" height="${b + 5}" rx="6" fill="none" stroke="${c}" stroke-width="1.500" opacity="${op}"/>`; };
 function drawGhost() {
@@ -773,7 +781,7 @@ function setCoach(v) { opt.coach = v; store.set('opt', opt); if (g && !g.duel) {
 /* ---------- 진행 ---------- */
 const dump = () => g.duel ? { v: 20, duel: g.duel } : ({ v: 20, story: g.story, s: g.s, lv: g.lv, hist: g.hist, seen: g.seen, seed: g.seed, f: g.f, log: g.log, full: g.full, hints: g.hints, undos: g.undos, over: g.over, last: g.last, counted: g.counted });
 const save = () => g.story ? saveStory(true) : g.duel ? saveDuel(true) : store.set('game', dump());
-const drop = () => { hold = null; ghost = -1; tip = null; drag = null; $('float').hidden = true; };
+const drop = () => { if ($('qs')) $('qs').hidden = $('qs').hidden || !g?.duel; hold = null; ghost = -1; tip = null; drag = null; $('float').hidden = true; };
 function newGame(lv = opt.lv) {
   leaveStory(); leaveDuel();
   epoch++; busy = false; drop(); fxStop(); opt.lv = lv; store.set('opt', opt);
@@ -814,7 +822,7 @@ function finish(w, gave, quiet) {
   const f = FOES[g.lv], r = rec[g.lv], d = g.duel, mine = ['joy', 'sad', 'calm'][w], talks = d && w < 2 && !quiet;
   if (d) { hush(); [0, 1].forEach(p => mood(p, w > 1 ? 'calm' : p === w ? 'joy' : 'sad')); }
   if (talks) { talkEnd = 0; speak(0, w ? 'lose' : 'win', 350); speak(1, w ? 'win' : 'lose', 1100); }
-  $('ef').setAttribute('viewBox', d ? '0 0 200 200' : '0 0 100 100'); $('ef').innerHTML = d ? bust(castOf(0), mine) : face(f); $('ec').hidden = !d || !!d.watch; $('et').textContent = ['이겼습니다!', '졌습니다', '무승부'][w];
+  $('ef').setAttribute('viewBox', d ? '0 0 200 200' : '0 0 100 100'); $('ef').innerHTML = d ? bust(castOf(0), mine) : face(f); $('ec').hidden = $('er').hidden = !d || !!d.watch; $('eq').hidden = !d; $('eq').textContent = ''; $('et').textContent = ['이겼습니다!', '졌습니다', '무승부'][w];
   $('ew').textContent = g.duel ? '나가기' : '상대 바꾸기';
   $('ea').textContent = !w && g.lv < 19 && !g.duel ? `레벨 ${g.lv + 2} 도전` : '다시 두기';
   $('ep').textContent = g.duel ? (gave ? w ? '기권했습니다.' : '친구가 기권했습니다.' : `${g.duel.moves.length}수 만에 끝났습니다.`) + (live || g.duel.watch || !(gave ? w === 1 : g.s.turn) ? '' : ' 오른쪽 위 단추로 결과 링크를 보낼 수 있습니다.') : (gave ? '기권했습니다. ' : '') + `${f.n} 상대 전적 ${score(r)}`;
@@ -1180,6 +1188,15 @@ const LINES = {
     mock: [['가볍다.', 'smirk'], ['그 정도냐!', 'smirk']], near: [['끝이 보인다.', 'smirk']], clutch: [['전력으로 간다!', 'angry']], win: [['아직 이르다.', 'smirk']], lose: [['내가… 졌다고?', 'shock']], idle: 'calm'
   }
 };
+// 친구와 대전에서 직접 눌러 보내는 말: 인사, 재촉, 칭찬, 놀리기, 놀람, 엄살, 기합, 한 판 더
+const SAYS = {
+  me: [['잘 부탁해!', 'joy'], ['슬슬 둘 때 됐는데?', 'angry'], ['방금 수, 멋졌어!', 'joy'], ['그 수 진심이야?', 'smirk'], ['헉, 그건 못 봤다…', 'shock'], ['조금만 봐줘라…', 'sad'], ['승부는 지금부터!', 'shout'], ['한 판 더 하자!', 'joy']],
+  kong: [['안녕! 같이 놀자!', 'joy'], ['아 빨리이~!', 'angry'], ['오, 쫌 하는데?', 'joy'], ['에이, 겨우 그거야?', 'smirk'], ['우와앗, 뭐야 그거!', 'shock'], ['히잉, 살살 해…', 'sad'], ['각오해라앗!', 'shout'], ['또 하자, 또!', 'joy']],
+  dasom: [['다리 앞에서 만났네!', 'joy'], ['강물 다 마르겠다!', 'angry'], ['시원한 수였어!', 'joy'], ['그러다 발 젖는다?', 'smirk'], ['앗, 그런 물길이!', 'shock'], ['쫄딱 젖었어…', 'sad'], ['큰 물살 간다!', 'shout'], ['다시 건너 볼래?', 'joy']],
+  taeo: [['요! 준비됐어?', 'joy'], ['템포 좀 올리자!', 'angry'], ['방금 건 앙코르감!', 'joy'], ['박자가 좀 늦는데?', 'smirk'], ['이 반전 뭐야?!', 'shock'], ['볼륨 좀 줄여 줘…', 'sad'], ['분위기 띄운다!', 'shout'], ['한 곡 더 갈까?', 'joy']],
+  eunsil: [['어서 오렴.', 'calm'], ['책 한 권 다 읽겠구나.', 'angry'], ['훌륭한 수란다.', 'joy'], ['정말 거기가 맞니?', 'smirk'], ['어머나, 놀랐단다!', 'shock'], ['살살 두어 주렴…', 'sad'], ['이번 수는 맵단다!', 'shout'], ['한 권 더 볼까?', 'joy']],
+  mujin: [['왔는가.', 'calm'], ['눈이 다 쌓이겠다.', 'angry'], ['좋은 수다.', 'smirk'], ['흔들리는군.', 'smirk'], ['이런 수가…!', 'shock'], ['손이 시리군…', 'sad'], ['받아 봐라!', 'shout'], ['다시 덤벼라.', 'smirk']]
+};
 const chap = () => CHAPTERS[g.story.ch];
 // 인물이 나오는 판(스토리, 친구와 대전)의 대사 상태. AI 단판이면 없다
 const act2 = () => g?.story || g?.cast, HEROES = ['me', 'kong', 'dasom', 'taeo', 'eunsil', 'mujin'], hero = k => HEROES.includes(k) ? k : null;
@@ -1188,14 +1205,17 @@ const unknown = p => p === 1 && !!g.duel && !g.duel.foe; // 친구가 아직 고
 const hash = t => { let h = 7; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 // 배경과 곡: 스토리는 장마다, 친구와 대전은 대전 코드와 판 번호로 정해 두 화면이 같다
 const placeNo = () => g?.story ? g.story.ch : g?.duel ? (hash(g.duel.code) + g.duel.r) % PLACES.length : 0;
-let talkEnd = 0, talkT = [0, 0], saidLast = {};
+let talkEnd = 0, talkT = [0, 0], saidLast = {}, sentEnd = [0, 0]; // sentEnd = 직접 보낸 말이 떠 있는 동안은 저절로 나오는 말이 덮지 않는다
 const mood = (p, m) => { const el = $(p ? 'pf' : 'pm2'); if (el.dataset.m === castOf(p) + m) return; el.dataset.m = castOf(p) + m; el.innerHTML = bust(castOf(p), m); };
 const rest = p => g.over ? null : mood(p, p && busy ? 'think' : LINES[castOf(p)].idle);
-const hush = () => { [0, 1].forEach(p => { clearTimeout(talkT[p]); $('b' + (p ? 'f' : 'm')).hidden = true; }); talkEnd = 0; };
+const hush = () => { [0, 1].forEach(p => { clearTimeout(talkT[p]); $('b' + (p ? 'f' : 'm')).hidden = true; }); talkEnd = 0; sentEnd = [0, 0]; };
 function speak(p, key, delay = 0) {
-  if (unknown(p)) return;
-  const who = castOf(p), list = LINES[who][key], k = who + key, my = g, d = g.duel, i = d ? (hash(d.code + d.r + key + (p ^ d.seat)) + (d.moves.length >> 1)) % list.length : list.length > 1 ? (() => { let n; do n = Math.floor(Math.random() * list.length); while (n === saidLast[k]); return n; })() : 0;
-  saidLast[k] = i; const [text, m] = list[i], hold = 1500 + text.length * 55; talkEnd = Math.max(talkEnd, performance.now() + delay + 900); clearTimeout(talkT[p]);
+  if (unknown(p) || g.duel && key !== 'win' && key !== 'lose' && performance.now() + delay < sentEnd[p]) return;
+  const who = castOf(p), list = LINES[who][key], k = who + key, d = g.duel, i = d ? (hash(d.code + d.r + key + (p ^ d.seat)) + (d.moves.length >> 1)) % list.length : list.length > 1 ? (() => { let n; do n = Math.floor(Math.random() * list.length); while (n === saidLast[k]); return n; })() : 0;
+  saidLast[k] = i; const [text, m] = list[i]; talkEnd = Math.max(talkEnd, performance.now() + delay + 900); utter(p, text, m, delay);
+}
+function utter(p, text, m, delay = 0) {
+  const my = g, hold = 1500 + text.length * 55; clearTimeout(talkT[p]);
   talkT[p] = setTimeout(() => {
     if (g !== my || document.querySelector('dialog[open]')) return; const b = $('b' + (p ? 'f' : 'm')), el = $(p ? 'pf' : 'pm2'); mood(p, m); b.textContent = text; b.hidden = false; b.className = 'bub ' + (p ? 'bf' : 'bm') + (m === 'shout' ? ' loud' : '');
     if (!calm) { el.animate([{ transform: 'scale(1)' }, { transform: `scale(${m === 'shout' ? 1.14 : 1.06})`, offset: .3 }, { transform: 'scale(1)' }], { duration: 320 }); b.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: .7 }, { transform: 'scale(1)' }], { duration: 200 }); if (m === 'shock' || m === 'grit') el.animate([0, -4, 4, -3, 3, 0].map(x => ({ translate: x + 'px' })), { duration: 300 }); }
@@ -1406,21 +1426,23 @@ function setFoe(k) { const d = g.duel; k = hero(k); if (!k || k === d.foe) retur
 const BLURB = { me: '스승을 찾는 벽술사', kong: '골목대장', dasom: '돌다리 지킴이', taeo: '옥상의 디제이', eunsil: '서고 지킴이', mujin: '산문 지킴이' };
 // 캐릭터 고르기. 고른 뒤에 접속하므로 친구에게는 처음부터 고른 모습으로 보인다
 let picked = 'me';
+const mark = el => el.querySelectorAll('button').forEach(b => { const on = b.dataset.k === picked, was = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', on); if (on !== was || !b.firstChild.innerHTML) b.firstChild.innerHTML = bust(b.dataset.k, on ? 'joy' : 'calm'); });
+const faces = el => { el.innerHTML = HEROES.map(k => `<button data-k="${k}"><svg viewBox="0 0 200 200" aria-hidden="true"></svg>${CAST[k].n}</button>`).join(''); mark(el); };
 function openPick() {
-  const d = g.duel; picked = d.ch; $('dpp').textContent = d.foe ? `친구는 ${CAST[d.foe].n}입니다.` : d.pick === 'join' ? '친구가 대전에 초대했습니다.' : '친구도 링크를 열면 자기 캐릭터를 고릅니다.';
-  $('pgo').textContent = d.pick === 'host' ? '초대 링크 만들기' : d.pick ? '대전 시작' : '이 캐릭터로 바꾸기';
-  $('pick').innerHTML = HEROES.map(k => `<button data-k="${k}"><svg viewBox="0 0 200 200" aria-hidden="true">${bust(k, 'calm')}</svg>${CAST[k].n}</button>`).join(''); showPick(); if (!$('dp').open) $('dp').showModal();
+  const d = g.duel; picked = d.ch; $('dpp').textContent = d.foe ? `친구는 ${CAST[d.foe].n}입니다.` : d.pick ? '친구가 대전에 초대했습니다.' : '친구도 링크를 열면 자기 캐릭터를 고릅니다.';
+  $('pgo').textContent = d.pick ? '대전 시작' : '이 캐릭터로 바꾸기';
+  faces($('pick')); showPick(); if (!$('dp').open) $('dp').showModal();
 }
 function showPick() {
   const v = $('pv'), [text, m] = LINES[picked].start[0]; v.querySelector('svg').innerHTML = bust(picked, m); v.querySelector('b').textContent = CAST[picked].n; v.querySelector('small').textContent = BLURB[picked]; v.querySelector('q').textContent = text;
-  $('pick').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === picked));
+  mark($('pick'));
   if (!calm) v.querySelector('svg').animate([{ transform: 'scale(1)' }, { transform: 'scale(1.07)' }, { transform: 'scale(1)' }], { duration: 220 });
 }
 function donePick() {
   const d = g?.duel; $('dp').close(); if (!d) return; const how = d.pick; delete d.pick; d.ch = opt.ch = picked; store.set('opt', opt); hush();
   if (g.over) mood(0, 'calm'); else dress(); draw(); save();
   if (!how) return tell();
-  bgmPlay('battle'); dial(); if (how === 'host') openShare(); else greet();
+  bgmPlay('battle'); dial(); greet();
 }
 const saveDuel = on => store.set('duel', { ...g.duel, on });
 function leaveDuel() { if (g?.duel) saveDuel(false); hangUp(); document.body.classList.remove('duel'); $('share').hidden = true; try { if (/^#vs-/.test(location.hash)) location.hash = ''; } catch {} }
@@ -1454,6 +1476,27 @@ function merge(r, moves) {
   tell();
 }
 const tell = () => { const d = g?.duel; if (d && net && !d.watch) net.presence({ r: d.r, m: pack(d.moves), seat: d.seat, pid: d.pid, t: d.t, c: d.ch }).catch(() => {}); };
+// 보낸 말은 번호와 보낸 시각으로 싣는다. 같은 말이 여러 번 와도 시각이 새로울 때만 띄운다
+const heard = new Map(); let sentAt = 0, sentT = 0;
+const canSay = () => !!g?.duel && live && !g.duel.watch && !g.duel.pick && performance.now() - sentAt > 1500;
+function voice(p, i) {
+  const [text, m] = SAYS[castOf(p)][i]; sentEnd[p] = performance.now() + 1500 + text.length * 55; beep(p ? 430 : 560, .07); setTimeout(beep, 80, p ? 540 : 700, .09);
+  if ($('end').open) { $('eq').innerHTML = '<span></span>'; $('eq').firstChild.textContent = `${CAST[castOf(p)].n}: ${text}`; if (!calm) $('eq').firstChild.animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 180 }); }
+  else utter(p, text, m);
+}
+function hearSay(p, x) {
+  if (!x || typeof x.pid !== 'string') return; const e = x.e, n = Number.isInteger(e?.n) && Number.isInteger(e.i) && e.i >= 0 && e.i < 8 ? e.n : 0, was = heard.get(x.pid);
+  heard.set(x.pid, Math.max(n, was || 0)); if (was !== undefined && n > was && performance.now() > sentEnd[p] - 1400) voice(p, e.i); // 처음 보는 접속이면 이미 지나간 말이다
+}
+function openSay() {
+  if (!canSay()) return; const q = $('qs'), b = q.firstElementChild; b.innerHTML = SAYS[castOf(0)].map(([, m], i) => `<button data-i="${i}"${m === 'shout' ? ' class="loud"' : ''}></button>`).join('');
+  [...b.children].forEach((x, i) => { x.textContent = SAYS[castOf(0)][i][0]; }); ($('end').open ? $('end') : document.body).append(q); q.hidden = false; b.firstElementChild.focus({ preventScroll: true, focusVisible: false });
+}
+const shutSay = () => { $('qs').hidden = true; };
+function sendSay(i) {
+  shutSay(); if (!canSay()) return; sentAt = performance.now(); clearTimeout(sentT); sentT = setTimeout(() => { if (g) draw(); }, 1550);
+  net?.presence({ e: { i, n: Date.now() } }).catch(() => {}); voice(0, i); draw();
+}
 function hangUp() { netTry++; clearTimeout(offerT); const n = net; net = null; live = false; n?.leave().catch(() => {}); }
 async function dial() {
   const d = g.duel; if (net) return tell();
@@ -1473,7 +1516,7 @@ async function dial() {
       const at = s => others.filter(p => p.presence.seat === s).sort((a, b) => a.presence.t - b.presence.t)[0]?.presence;
       const was = live; live = !!at(1 - me.seat); setFoe(at(1 - me.seat)?.c); const see = me.watch ? hero(at(me.seat)?.c) : null; if (see !== (me.see || null)) { me.see = see; if (!g.over) dress(); }
       if (live && !was) { beep(660, .12); if ($('ds').open) $('ds').close(); }
-      others.forEach(p => merge(p.presence.r, unpack(p.presence.m)));
+      others.forEach(p => merge(p.presence.r, unpack(p.presence.m))); hearSay(1, at(1 - me.seat)); if (me.watch) hearSay(0, at(me.seat));
       redraw(); if (live) greet(); if (was && !live && busy) offer();
     }, lost);
     tell(); redraw();
@@ -1481,14 +1524,14 @@ async function dial() {
 }
 const redraw = () => { if (g?.duel) { draw(); if ($('ds').open) shareNote(); } };
 const newId = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), v => 'abcdefghjkmnpqrstuvwxyz23456789'[v % 31]).join('');
-function hostDuel() { leaveDuel(); openDuel({ code: newId(10), r: 0, moves: [], seat: 0, pid: newId(12), t: Date.now(), pick: 'host' }); }
+function hostDuel() { leaveDuel(); openDuel({ code: newId(10), r: 0, moves: [], seat: 0, pid: newId(12), t: Date.now(), ch: opt.ch }); openShare(); }
 // 링크로 들어온 사람의 자리: 전에 둔 판이면 그때 자리, 아니면 다음에 둘 차례인 쪽(아직 아무도 안 뒀으면 초대받은 쪽)
-function joinDuel(l) {
+function joinDuel(l, chosen) { // chosen = 친구와 대전 창에서 이미 캐릭터를 골랐다
   const old = store.get('duel', null), known = old?.code === l.code ? old : null;
   const seat = known ? known.seat : l.r || l.moves.length ? (l.r + l.moves.length) % 2 : 1;
-  const d = known ? { ...known, watch: false } : { ...l, seat, ch: l.cast[seat], foe: l.cast[1 - seat], pid: newId(12), t: Date.now(), ...(l.cast[seat] ? {} : { pick: 'join' }) }; delete d.on; delete d.cast;
+  const d = known ? { ...known, watch: false } : { ...l, seat, ch: l.cast[seat], foe: l.cast[1 - seat], pid: newId(12), t: Date.now(), ...(l.cast[seat] ? {} : chosen ? { ch: opt.ch } : { pick: 'join' }) }; delete d.on; delete d.cast;
   if (g?.duel?.code !== l.code) { if (g?.duel) leaveDuel(); if (!openDuel(d)) return false; }
-  if (l.cast[1 - g.duel.seat]) setFoe(l.cast[1 - g.duel.seat]); merge(l.r, l.moves); return true;
+  if (l.cast[1 - g.duel.seat]) setFoe(l.cast[1 - g.duel.seat]); merge(l.r, l.moves); if (chosen) greet(); return true;
 }
 
 /* ---------- 입력: 벽은 받침에서 끌어다 놓거나, 받침을 누른 뒤 판을 누른다 ---------- */
@@ -1562,12 +1605,17 @@ $('giveup').onclick = () => { $('dr').close(); if (g.over) return; if (g.duel) {
 $('bo').onclick = () => { $('f' + opt.first).checked = true; $('s' + opt.snd).checked = true; $('x' + opt.fx).checked = true; $('g' + opt.bgm).checked = true; $('fresh').textContent = g.story ? '이번 장 처음부터' : '새 게임'; $('c' + opt.coach).checked = true; $('do').showModal(); };
 $('do').onchange = e => { opt[e.target.name] = +e.target.value; store.set('opt', opt); if (e.target.name === 'bgm') bgmPlay(Bgm.mode); };
 const rematch = () => { const { watch, ...d } = g.duel; openDuel({ ...d, r: d.r + 1, moves: [] }); if (busy && !live) openShare(); };
-$('bv').onclick = () => { $('dw').close(); const o = store.get('duel', null); $('backrow').hidden = !o || g.duel?.code === o.code; $('jerr').textContent = ''; $('dv').showModal(); };
+$('bv').onclick = () => { $('dw').close(); const o = store.get('duel', null); $('backrow').hidden = !o || g.duel?.code === o.code; $('jerr').textContent = ''; picked = g.duel?.ch || hero(opt.ch) || 'me'; faces($('pick2')); $('dv').showModal(); };
+// 두는 중이면 지금 판의 내 모습도 바로 바뀐다
+$('pick2').onclick = e => { const b = e.target.closest('button'), d = g.duel; if (!b) return; picked = opt.ch = b.dataset.k; store.set('opt', opt); mark($('pick2')); beep(520, .05); if (d && !d.watch) { d.ch = picked; hush(); if (g.over) mood(0, 'calm'); else dress(); draw(); save(); tell(); } };
 $('pick').onclick = e => { const b = e.target.closest('button'); if (b) { picked = b.dataset.k; showPick(); beep(520, .05); } }; $('pgo').onclick = donePick; $('dp').oncancel = e => { e.preventDefault(); donePick(); };
+$('bt').onclick = $('et2').onclick = openSay; $('qs').onclick = e => { const b = e.target.closest('button'); if (b) sendSay(+b.dataset.i); else if (e.target === $('qs')) shutSay(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('qs').hidden) { e.preventDefault(); e.stopPropagation(); shutSay(); $('bt').focus(); } }, true);
+$('end').addEventListener('close', () => { shutSay(); document.body.append($('qs')); });
 $('ec').onclick = () => { $('end').close(); openPick(); };
 $('host').onclick = hostDuel; $('share').onclick = openShare;
 $('resume').onclick = () => { const { on, ...o } = store.get('duel', {}); if (!o.code || !openDuel({ ...o, watch: false })) $('jerr').textContent = '저장된 대전을 불러오지 못했습니다.'; };
-$('join').onsubmit = e => { e.preventDefault(); const t = $('jin').value.trim(), l = readLink(t) || readLink('vs-' + t); if (!l || !joinDuel(l)) return $('jerr').textContent = '링크나 코드를 다시 확인해 주세요.'; $('jin').value = ''; $('dv').close(); };
+$('join').onsubmit = e => { e.preventDefault(); const t = $('jin').value.trim(), l = readLink(t) || readLink('vs-' + t); if (!l || !joinDuel(l, true)) return $('jerr').textContent = '링크나 코드를 다시 확인해 주세요.'; $('jin').value = ''; $('dv').close(); };
 $('copy').onclick = async () => { const i = $('link'); try { await navigator.clipboard.writeText(i.value); $('copy').textContent = '복사했습니다'; } catch { i.focus(); i.select(); $('copy').textContent = '길게 눌러 복사하세요'; } };
 addEventListener('hashchange', () => { const l = readLink(location.hash); if (l) joinDuel(l); });
 $('cc').onchange = e => setCoach(+e.target.checked); $('c0').onchange = $('c1').onchange = e => setCoach(+e.target.value);
