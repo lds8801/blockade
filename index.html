@@ -99,6 +99,7 @@ dialog p{color:#d8d0c3}
 #pv{display:flex;align-items:center;gap:14px;height:124px;margin-top:10px}#pv svg{flex:none;width:112px;height:112px;overflow:visible;align-self:flex-end}#pv div{min-width:0}#pv b{font-size:20px}#pv small{display:block;font-size:14px;color:var(--soft)}
 #pv q{display:inline-block;quotes:none;margin-top:8px;background:#fffdf6;color:#1b1016;border:3px solid #1b1016;border-radius:14px;padding:4px 11px;font-size:15px;font-weight:700;line-height:1.35}
 .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 14px}.pick button{padding:6px 2px 8px;border-radius:14px;background:#383330;border:3px solid transparent;color:var(--ink);font-size:15px;font-weight:700;overflow:hidden}.pick button[aria-pressed=true]{border-color:var(--me);background:#4a3632}.pick svg{display:block;width:64px;height:64px;margin:0 auto 4px}
+#tier{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:14px;padding:4px;border-radius:14px;background:#1c1917}#tier button{min-height:44px;border-radius:11px;font-size:16px;font-weight:700;color:var(--soft);background:none}#tier [aria-checked=true]{background:var(--me);color:#1d1210}#tnote{margin:10px 0 0;min-height:44px;font-size:15px;line-height:22px;color:var(--soft)}
 #clist{display:grid;gap:8px;margin-top:14px}#clist button{display:flex;align-items:center;gap:12px;min-height:72px;padding:6px 14px 6px 8px;border-radius:14px;background:#383330;border:2px solid transparent;text-align:left;color:var(--ink)}#clist .now{border-color:var(--me)}#clist svg{flex:none;width:60px;height:60px}#clist span{flex:1;min-width:0}#clist b{display:block;font-size:17px}#clist small{font-size:14px;color:var(--soft)}#clist em{flex:none;font-style:normal;font-size:14px;color:#a9ec7f;text-align:right}
 #vn{width:min(100vw,560px);height:100dvh;max-width:none;max-height:none;padding:0;border-radius:0;overflow:hidden;background:#1b1016;cursor:pointer;user-select:none;-webkit-user-select:none}
 #vn .pan{position:absolute;inset:0;overflow:hidden;transition:filter .2s}
@@ -168,7 +169,7 @@ ul{margin:14px 0 0;padding-left:20px;color:#d8d0c3}li{margin-bottom:5px}
 <div class="row" style="margin-top:4px"><button class="btn" data-close>닫기</button></div></dialog>
 <dialog id="dp" aria-labelledby="dpt"><h2 id="dpt">내 캐릭터 고르기</h2><p id="dpp"></p><div id="pv" aria-live="polite"><svg viewBox="0 0 200 200" aria-hidden="true"></svg><div><b></b><small></small><q></q></div></div><div class="pick" id="pick"></div><div class="row"><button class="btn go" id="pgo"></button></div></dialog>
 <dialog id="ds" aria-labelledby="dst"><h2 id="dst">친구 초대</h2><p id="dsp"></p><input id="link" readonly aria-label="보낼 링크"><div class="row" style="margin-top:8px"><button class="btn" data-close>닫기</button><button class="btn go" id="copy">링크 복사</button></div><p class="tip">대전 코드 <b id="code"></b></p></dialog>
-<dialog id="dc" aria-labelledby="dct"><h2 id="dct">스토리</h2><p>세 판 중 두 판을 먼저 이기면 다음 장으로 갑니다.</p><div id="clist"></div><div class="row"><button class="btn" data-close>닫기</button></div></dialog>
+<dialog id="dc" aria-labelledby="dct"><h2 id="dct">스토리</h2><p>세 판 중 두 판을 먼저 이기면 다음 장으로 갑니다.</p><div id="tier" role="radiogroup" aria-label="스토리 난이도"><button role="radio" id="t0" data-t="0">쉬움</button><button role="radio" id="t1" data-t="1">보통</button><button role="radio" id="t2" data-t="2">어려움</button></div><p id="tnote"></p><div id="clist"></div><div class="row"><button class="btn" data-close>닫기</button></div></dialog>
 <dialog id="vn" aria-label="이야기"><div class="pan up"><svg id="bgu" viewBox="0 0 400 400" preserveAspectRatio="xMidYMin slice" aria-hidden="true"></svg><svg id="vf" viewBox="0 0 200 200" aria-hidden="true"></svg></div><div class="pan dn"><svg id="bgd" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg><svg id="vm" viewBox="0 0 200 200" aria-hidden="true"></svg></div><div id="vb" aria-live="polite"><b id="vname"></b><p id="vt"></p></div><button id="vskip">건너뛰기</button><span id="vtip">화면을 누르면 다음</span><div id="vc" hidden><h2 id="vct"></h2><p id="vcp"></p><div class="row"><button class="btn" id="vcx"></button><button class="btn go" id="vcg"></button></div></div></dialog>
 <dialog id="do" aria-labelledby="dot"><h2 id="dot">옵션</h2>
 <div class="opt">다음 판 먼저 두기<div><label><input type="radio" name="first" value="0" id="f0">나</label><label><input type="radio" name="first" value="1" id="f1">AI</label></div></div>
@@ -1388,6 +1389,18 @@ const SAYS = {
   eunsil: [['어서 오렴.', 'calm'], ['책 한 권 다 읽겠구나.', 'angry'], ['훌륭한 수란다.', 'joy'], ['정말 거기가 맞니?', 'smirk'], ['어머나, 놀랐단다!', 'shock'], ['살살 두어 주렴…', 'sad'], ['이번 수는 맵단다!', 'shout'], ['한 권 더 볼까?', 'joy']],
   mujin: [['왔는가.', 'calm'], ['눈이 다 쌓이겠다.', 'angry'], ['좋은 수다.', 'smirk'], ['흔들리는군.', 'smirk'], ['이런 수가…!', 'shock'], ['손이 시리군…', 'sad'], ['받아 봐라!', 'shout'], ['다시 덤벼라.', 'smirk']]
 };
+const TIERS = [
+  { n: '쉬움', lv: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], up: 1, key: 'cleared0', note: '레벨 1에서 11까지 천천히 오릅니다. 벽은 끝까지 10개씩입니다.' },
+  { n: '보통', lv: [2, 4, 6, 8, 10, 12, 14, 15, 17, 18], up: 1, key: 'cleared1', note: '레벨 3에서 20까지 오릅니다. 벽은 끝까지 10개씩입니다.' },
+  { n: '어려움', lv: CHAPTERS.map(c => c.level), up: 2, key: 'cleared', note: '레벨 4에서 30까지 크게 오릅니다. 6장부터는 내 벽이 더 적습니다.' }
+];
+const tierOf = st => TIERS[st?.d] ? st.d : 2; // 난이도가 생기기 전에 두던 이야기는 어려움과 같다
+// 쉬움과 보통은 벽 개수가 같으므로 벽 차이를 말하는 대사를 바꾼다
+const SOFT = {
+  '5intro5': ['foe', '그래서 이번엔 진심이야.\n장터 이름을 걸고 둔다!', 'smirk', 'shock'], '5intro6': ['me', '좋아, 나도 진심으로 둘게.\n등불이나 잘 지켜!', 'smirk', 'joy'],
+  '7intro6': ['me', '바라던 바예요!\n와 보세요!', 'shout', 'smirk'], '8won0': ['foe', '내가 모르는 수를 뒀어…?\n더 깊이 들여다봐야겠네.', 'shock', 'smirk']
+};
+const tale = (st, k) => CHAPTERS[st.ch][k].map((l, i) => tierOf(st) < 2 && SOFT[st.ch + k + i] || l);
 const chap = () => CHAPTERS[g.story.ch];
 // 인물이 나오는 판(스토리, 친구와 대전)의 대사 상태. AI 단판이면 없다
 const act2 = () => g?.story || g?.cast, HEROES = ['me', 'kong', 'dasom', 'taeo', 'eunsil', 'mujin'], hero = k => HEROES.includes(k) ? k : null;
@@ -1443,14 +1456,14 @@ function card(title, text, go, goText, back = '나가기') { const v = $('vn'); 
 
 const saveStory = on => store.set('story', { on, ...dump() });
 function leaveStory() { hush(); cut = null; if (g?.story) { saveStory(false); g = { ...g, story: null }; } document.body.classList.remove('story'); $('ttl').textContent = '블로케이드'; bgmPlay('off'); }
-function startStory(ch = 0) {
+function startStory(ch = 0, d = g?.story ? tierOf(g.story) : opt.tier ?? 1) {
   leaveDuel(); epoch++; busy = false; drop(); fxStop(); document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  const st = { ch, w: 0, l: 0, n: 0, max: 0 }, c = CHAPTERS[ch]; stage(st); scene(c.intro, c.foe, () => round());
+  const st = { ch, d, w: 0, l: 0, n: 0, max: 0 }, c = CHAPTERS[ch]; stage(st); scene(tale(st, 'intro'), c.foe, () => round());
 }
 // 새 판의 배치만 만든다. 첫 판은 내가, 다음부터는 번갈아 먼저 둔다
 function stage(st) {
-  epoch++; busy = false; drop(); fxStop(); const c = CHAPTERS[st.ch]; Object.assign(st, { near: [0, 0], clutch: 0 });
-  const lv = Math.min(E.LEVEL.length - 1, c.level + st.w * 2), f = st.n % 2;
+  epoch++; busy = false; drop(); fxStop(); Object.assign(st, { near: [0, 0], clutch: 0 });
+  const T = TIERS[tierOf(st)], lv = Math.min(E.LEVEL.length - 1, T.lv[st.ch] + st.w * T.up), f = st.n % 2;
   g = { s: E.fresh(f, lv), seed: newSeed(lv, f), f, log: [], full: null, lv, story: st, hist: [], seen: {}, hints: 1, undos: 1, over: false, last: -1, pop: -1, counted: true };
   block = E.blockOf(g.s.walls); dress(); draw(); saveStory(true);
 }
@@ -1464,12 +1477,12 @@ function storyEnd(w) {
 function advance(st, w) {
   const c = CHAPTERS[st.ch], again = () => { stage(st); round(); };
   if (w === 2) return again();
-  if (st.w > 1) { store.set('cleared', [...new Set([...clearedList(), st.ch])]); return scene(c.clear, c.foe, () => {
+  if (st.w > 1) { const d = tierOf(st), T = TIERS[d]; store.set(T.key, [...new Set([...clearedList(d), st.ch])]); return scene(tale(st, 'clear'), c.foe, () => {
     saveStory(false); const more = CHAPTERS[st.ch + 1], how = `${st.w} 대 ${st.l}${st.l ? '' : '으'}로 이겼습니다.${st.max > 1 ? ` 가장 강한 한 방은 +${st.max}칸이었습니다.` : ''}`;
-    if (more) card(`${st.ch + 1}장 통과`, `${how}\n다음은 ${st.ch + 2}장 ‘${more.title}’입니다.`, () => startStory(st.ch + 1), '다음 장으로'); else card('이야기 끝', `${how}\n가온은 스승과 함께 집으로 돌아갔습니다.`, () => { newGame(opt.lv); openChapters(); }, '장 고르기');
+    if (more) card(`${st.ch + 1}장 통과 (${T.n})`, `${how}\n다음은 ${st.ch + 2}장 ‘${more.title}’입니다.`, () => startStory(st.ch + 1, d), '다음 장으로'); else card(`이야기 끝 (${T.n})`, `${how}\n가온은 스승과 함께 집으로 돌아갔습니다.`, () => { newGame(opt.lv); openChapters(); }, '장 고르기');
   }); }
-  if (st.l > 1) return scene(c.fail, c.foe, () => { saveStory(false); card('여기까지', `${st.w} 대 ${st.l}로 졌습니다. 도전은 몇 번이든 할 수 있습니다.`, () => startStory(st.ch), '다시 도전'); });
-  scene(st.w && st.l ? c.tied : w ? c.lost : c.won, c.foe, again);
+  if (st.l > 1) return scene(tale(st, 'fail'), c.foe, () => { saveStory(false); card('여기까지', `${st.w} 대 ${st.l}로 졌습니다. 도전은 몇 번이든 할 수 있습니다.`, () => startStory(st.ch, tierOf(st)), '다시 도전'); });
+  scene(tale(st, st.w && st.l ? 'tied' : w ? 'lost' : 'won'), c.foe, again);
 }
 // 저장해 둔 판을 잇는다. 판이 막 끝난 상태였다면 다음 장면부터 보여 준다
 function resumeStory(d) {
@@ -1480,12 +1493,20 @@ function resumeStory(d) {
 }
 
 // 통과한 장. 이전 판에서 1장을 이미 이겼다면 저장된 결과로 알아낸다
-const clearedList = () => { const a = store.get('cleared', []), o = store.get('story', null)?.story; return [...(Array.isArray(a) ? a : []), ...(o?.w > 1 ? [o.ch] : [])]; };
+const clearedList = d => { const a = store.get(TIERS[d].key, []), o = store.get('story', null)?.story; return [...(Array.isArray(a) ? a : []), ...(o?.w > 1 && tierOf(o) === d ? [o.ch] : [])]; };
 function openChapters() {
-  const done = clearedList(), o = g.story ? { story: g.story } : store.get('story', null), st = o?.story, live = st && st.w < 2 && st.l < 2 && CHAPTERS[st.ch] ? st.ch : -1, next = CHAPTERS.findIndex((_, i) => !done.includes(i));
-  $('clist').innerHTML = CHAPTERS.map((c, i) => `<button data-ch="${i}"${i === (live < 0 ? next : live) ? ' class="now"' : ''}><svg viewBox="0 0 200 200" aria-hidden="true">${bust(c.foe, done.includes(i) ? 'sad' : 'calm')}</svg><span><b>${i + 1}장 ${c.title}</b><small>${CAST[c.foe].n}, 레벨 ${c.level + 1}부터${c.level > 19 ? `, 벽 ${E.wallsOf(c.level).join(' 대 ')}` : ''}</small></span><em>${i === live ? `이어하기<br>${st.w} 대 ${st.l}` : done.includes(i) ? '통과' : ''}</em></button>`).join('');
-  $('clist').onclick = e => { const b = e.target.closest('button'); if (!b) return; audio(); const i = +b.dataset.ch; if (i === live) { if (g.story) return $('dc').close(); if (resumeStory(o)) return; } startStory(i); };
-  $('dw').close(); $('dc').showModal();
+  const o = g.story ? { story: g.story } : store.get('story', null), st = o?.story, on = st && st.w < 2 && st.l < 2 && CHAPTERS[st.ch];
+  let d = on ? tierOf(st) : opt.tier ?? (clearedList(2).length ? 2 : 1);
+  const list = () => {
+    const done = clearedList(d), T = TIERS[d], live = on && tierOf(st) === d ? st.ch : -1, next = CHAPTERS.findIndex((_, i) => !done.includes(i));
+    TIERS.forEach((_, i) => { const b = $('t' + i); b.setAttribute('aria-checked', i === d); b.tabIndex = i === d ? 0 : -1; }); $('tnote').textContent = T.note;
+    $('clist').innerHTML = CHAPTERS.map((c, i) => `<button data-ch="${i}"${i === (live < 0 ? next : live) ? ' class="now"' : ''}><svg viewBox="0 0 200 200" aria-hidden="true">${bust(c.foe, done.includes(i) ? 'sad' : 'calm')}</svg><span><b>${i + 1}장 ${c.title}</b><small>${CAST[c.foe].n}, 레벨 ${T.lv[i] + 1}부터${E.LEVEL[T.lv[i]].walls ? `, 벽 ${E.wallsOf(T.lv[i]).join(' 대 ')}` : ''}</small></span><em>${i === live ? `이어하기<br>${st.w} 대 ${st.l}` : done.includes(i) ? '통과' : ''}</em></button>`).join('');
+    $('clist').onclick = e => { const b = e.target.closest('button'); if (!b) return; audio(); const i = +b.dataset.ch; if (i === live) { if (g.story) return $('dc').close(); if (resumeStory(o)) return; } startStory(i, d); };
+  };
+  const pick = i => { d = opt.tier = i; store.set('opt', opt); list(); };
+  $('tier').onclick = e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.t); };
+  $('tier').onkeydown = e => { const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: 2, ArrowUp: 2 }[e.key]; if (k) { e.preventDefault(); pick((d + k) % 3); $('t' + d).focus(); } };
+  list(); $('dw').close(); $('dc').showModal();
 }
 
 /* ---------- 실시간 연결: 공개 중계 서버(MQTT over WebSocket) ----------
