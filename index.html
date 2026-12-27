@@ -127,7 +127,7 @@ dialog p{color:#d8d0c3}
 #bt,.duel #bh{display:none}.duel #bt{display:block}
 #qs{position:fixed;inset:0;z-index:6;cursor:default}#qs div{position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(430px,calc(100vw - 20px));display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:10px;border-radius:18px;background:#26221e;border:2px solid var(--line);box-shadow:0 12px 30px #000b}
 #qs button{min-height:46px;padding:4px 8px;border-radius:14px;background:#fffdf6;color:#1b1016;border:3px solid #1b1016;font-size:15px;font-weight:700;line-height:1.25}#qs button.loud{background:#ffe04a}#qs button:active{transform:scale(.96)}
-#eq{height:40px;margin-top:8px}#eq span{display:inline-block;max-width:100%;background:#fffdf6;color:#1b1016;border-radius:14px;padding:5px 12px;font-size:15px;font-weight:700;line-height:1.35}
+#ep{white-space:pre-line;text-wrap:balance}#eq{height:40px;margin-top:8px}#eq span{display:inline-block;max-width:100%;background:#fffdf6;color:#1b1016;border-radius:14px;padding:5px 12px;font-size:15px;font-weight:700;line-height:1.35}
 @media(max-width:350px){#qs button{font-size:14px;padding:4px 5px}#eq span{font-size:14px}}
 #link{width:100%;min-height:48px;border-radius:12px;border:1.500px solid var(--line);background:#171513;color:var(--ink);font:inherit;padding:0 12px;margin-top:14px;user-select:text;-webkit-user-select:text}
 #join{display:flex;gap:8px;margin-top:8px}#join input{flex:1;min-height:48px;border-radius:12px;border:1.500px solid var(--line);background:#171513;color:var(--ink);font:inherit;padding:0 12px}#join .btn{flex:none;min-width:72px}
@@ -162,7 +162,7 @@ ul{margin:14px 0 0;padding-left:20px;color:#d8d0c3}li{margin-bottom:5px}
 <div id="float" hidden></div>
 
 <dialog id="dw" aria-labelledby="dwt"><h2 id="dwt">무엇을 할까요?</h2><div class="modes"><button class="btn go" id="bs">스토리</button><button class="btn" id="bv">친구와 대전</button></div><label class="chk"><input type="checkbox" id="cc"><span><b>훈수 모드</b><small>내 차례가 되고 5초 뒤에, 다음에 둘 수를 판 위에 반투명하게 보여 줍니다. 무르기도 무제한입니다. 모든 레벨과 스토리에서 쓸 수 있습니다.</small></span></label><p id="lvs"></p><div class="who" id="who"></div><div class="row"><button class="btn" data-close>돌아가기</button></div></dialog>
-<dialog id="dv" aria-labelledby="dvt"><h2 id="dvt">친구와 대전</h2><p>내 캐릭터를 고르고 초대 링크를 보내세요. 친구는 링크를 열어 자기 캐릭터를 고릅니다.</p><div class="pick" id="pick2" role="group" aria-label="내 캐릭터"></div>
+<dialog id="dv" aria-labelledby="dvt"><h2 id="dvt">친구와 대전</h2><p>내 캐릭터를 고르고 초대 링크를 보내세요. 세 판 중 두 판을 먼저 이기면 승리합니다.</p><div class="pick" id="pick2" role="group" aria-label="내 캐릭터"></div>
 <div class="row"><button class="btn go" id="host">초대 링크 만들기</button></div><div class="row" id="backrow" style="margin-top:8px" hidden><button class="btn" id="resume">두던 대전 이어하기</button></div>
 <h3>초대를 받았다면</h3><form id="join"><input id="jin" aria-label="받은 링크나 코드" placeholder="받은 링크나 코드" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn">입장</button></form><p class="err" id="jerr" role="alert"></p>
 <div class="row" style="margin-top:4px"><button class="btn" data-close>닫기</button></div></dialog>
@@ -582,7 +582,7 @@ function draw() {
   $('tg').innerHTML = on ? E.reach(s, block).map(x => `<g class="tgt${tip === x ? ' tip' : ''}" data-x="${x}" tabindex="0" role="button" aria-label="${spot(x)}으로 이동"><rect x="${X(x) - 22}" y="${Y(x) - 22}" width="44" height="44" rx="6"/><circle cx="${X(x)}" cy="${Y(x)}" r="6" fill="var(--me)" opacity="${hold === null ? .75 : .25}"/></g>`).join('') : '';
   $('ws').innerHTML = s.walls.map((v, w) => v ? wallArt(w, v - 1, w === g.pop ? 'class="pop"' : '') : '').join('') + (g.last >= 100 && !g.over ? frame(g.last - 100, '#f5efe4', .55) : '');
   g.pop = -1; drawGhost();
-  act2() ? $('bf').hidden && !g.over && rest(1) : $('face').innerHTML = face(f); $('fname').textContent = unknown(1) ? '친구' : f.n; $('flv').textContent = g.story ? `${g.story.n + (g.over ? 0 : 1)}국, ${g.story.w} 대 ${g.story.l}` : g.duel ? '2인 대전' : '레벨 ' + (g.lv + 1);
+  act2() ? $('bf').hidden && !g.over && rest(1) : $('face').innerHTML = face(f); $('fname').textContent = unknown(1) ? '친구' : f.n; $('flv').textContent = g.story ? `${g.story.n + (g.over ? 0 : 1)}국, ${g.story.w} 대 ${g.story.l}` : g.duel ? `${bout().n}국, ${bout().me} 대 ${bout().foe}` : '레벨 ' + (g.lv + 1);
   const wait = busy && !g.over && (!g.duel || live);
   $('state').textContent = wait ? '생각 중…' : g.duel ? live ? '접속 중' : net && !net.up ? '연결 중' : '접속 안 됨' : ''; $('state').className = wait ? 'busy' : g.duel && !live ? 'away' : '';
   pips('pa', s.left[1]); pips('pm', s.left[0]); $('left').textContent = s.left[0] + '개 남음';
@@ -815,7 +815,7 @@ async function foeTurn() {
   g.log.push(m); land(m, 1); next();
 }
 function finish(w, gave, quiet) {
-  epoch++; busy = false; g.over = true; coachStop(); drop(); if (!gave && w < 2 && !quiet) finale(w);
+  epoch++; busy = false; g.over = true; g.res = w; coachStop(); drop(); if (!gave && w < 2 && !quiet) finale(w);
   if (g.story) return storyEnd(w);
   if (!g.counted) { g.counted = true; const r = rec[g.lv] ||= [0, 0, 0]; r[w]++; store.set('rec20', rec); }
   draw(); save();
@@ -824,8 +824,9 @@ function finish(w, gave, quiet) {
   if (talks) { talkEnd = 0; speak(0, w ? 'lose' : 'win', 350); speak(1, w ? 'win' : 'lose', 1100); }
   $('ef').setAttribute('viewBox', d ? '0 0 200 200' : '0 0 100 100'); $('ef').innerHTML = d ? bust(castOf(0), mine) : face(f); $('ec').hidden = $('er').hidden = !d || !!d.watch; $('eq').hidden = !d; $('eq').textContent = ''; $('et').textContent = ['이겼습니다!', '졌습니다', '무승부'][w];
   $('ew').textContent = g.duel ? '나가기' : '상대 바꾸기';
-  $('ea').textContent = !w && g.lv < 19 && !g.duel ? `레벨 ${g.lv + 2} 도전` : '다시 두기';
-  $('ep').textContent = g.duel ? (gave ? w ? '기권했습니다.' : '친구가 기권했습니다.' : `${g.duel.moves.length}수 만에 끝났습니다.`) + (live || g.duel.watch || !(gave ? w === 1 : g.s.turn) ? '' : ' 오른쪽 위 단추로 결과 링크를 보낼 수 있습니다.') : (gave ? '기권했습니다. ' : '') + `${f.n} 상대 전적 ${score(r)}`;
+  const B = d && bout(); if (B?.done) $('et').textContent = w ? '최종 패배' : '최종 승리!';
+  $('ea').textContent = d ? B.done ? '새 대결' : w > 1 ? '다시 두기' : '다음 판' : !w && g.lv < 19 ? `레벨 ${g.lv + 2} 도전` : '다시 두기';
+  $('ep').textContent = g.duel ? (gave ? w ? '기권했습니다.\n' : '친구가 기권했습니다.\n' : '') + `${B.me} 대 ${B.foe}` + (B.done ? w ? '로 졌습니다.' : `${B.foe ? '' : '으'}로 이겼습니다.` : w > 1 ? ', 비겨서 이 판을 다시 둡니다.' : B.me === B.foe ? ', 다음 판이 승부를 가릅니다.' : w ? ', 다음 판을 꼭 이겨야 합니다.' : ', 한 판만 더 이기면 됩니다.') + (live || g.duel.watch || !(gave ? w === 1 : g.s.turn) ? '' : ' 오른쪽 위 단추로 결과 링크를 보낼 수 있습니다.') : (gave ? '기권했습니다. ' : '') + `${f.n} 상대 전적 ${score(r)}`;
   $('ea').hidden = !!g.duel?.watch;
   if ((gave || w === 2) && !quiet) [330, 262, 196].forEach((x, i) => setTimeout(beep, i * 130, x, .2));
   const my = epoch; setTimeout(() => { if (my === epoch && !$('end').open) $('end').showModal(); }, talks ? 3400 : gave || w === 2 ? 350 : 1500);
@@ -1390,8 +1391,8 @@ const PAGE = location.href.split('#')[0], PASS = 209, GIVE = 210;
 const turned = m => m < 0 ? m : m >= 100 ? 100 + ((m - 100 & 64) | 63 - (m - 100 & 63)) : 80 - m;
 const pack = list => list.map(m => (m >= 100 ? m - 19 : m < 0 ? PASS - 1 - m : m).toString(36).padStart(2, '0')).join('');
 const unpack = t => { if (typeof t !== 'string' || t.length % 2 || t.length > 1200 || !/^[0-9a-z]*$/.test(t)) return null; const l = (t.match(/../g) || []).map(x => parseInt(x, 36)); return l.some(v => v > GIVE) ? null : l.map(v => v > 208 ? PASS - 1 - v : v > 80 ? v + 19 : v); };
-const readLink = t => { const m = /(?:^|[#\s])vs-([a-z0-9]{10})(?:-(\d{1,3})(?:-([0-9a-z]+))?)?(?:_([0-5x])([0-5x]))?(?![0-9a-z_-])/.exec(String(t).trim().toLowerCase()); if (!m) return null; const moves = unpack(m[3] || ''); return moves && { code: m[1], r: +(m[2] || 0), moves, cast: [HEROES[m[4]] || null, HEROES[m[5]] || null] }; };
-const linkOf = d => PAGE + '#vs-' + d.code + (d.r || d.moves.length ? `-${d.r}` + (d.moves.length ? '-' + pack(d.moves) : '') : '') + '_' + (d.seat ? [d.foe, d.ch] : [d.ch, d.foe]).map(k => k ? HEROES.indexOf(k) : 'x').join('');
+const readLink = t => { const m = /(?:^|[#\s])vs-([a-z0-9]{10})(?:-(\d{1,3})(?:-([0-9a-z]+))?)?(?:_([0-5x])([0-5x])(?:([01])([01]))?)?(?![0-9a-z_-])/.exec(String(t).trim().toLowerCase()); if (!m) return null; const moves = unpack(m[3] || ''); return moves && { code: m[1], r: +(m[2] || 0), moves, cast: [HEROES[m[4]] || null, HEROES[m[5]] || null], sc: m[6] ? [+m[6], +m[7]] : [0, 0] }; };
+const linkOf = d => PAGE + '#vs-' + d.code + (d.r || d.moves.length ? `-${d.r}` + (d.moves.length ? '-' + pack(d.moves) : '') : '') + '_' + (d.seat ? [d.foe, d.ch] : [d.ch, d.foe]).map(k => k ? HEROES.indexOf(k) : 'x').join('') + (d.sc[0] + d.sc[1] ? d.sc.join('') : '');
 let net = null, live = false, netTry = 0, roomOk = null; // net = 접속한 방, roomOk = 실시간 연결을 쓸 수 있는지(모르면 null)
 
 // 목록을 처음부터 다시 두어 판을 만든다. 규칙에 어긋난 수가 있으면 null
@@ -1407,7 +1408,13 @@ function replay(d) {
   }
   return { s, b, seen, last, end, gave };
 }
+const score2 = v => Array.isArray(v) && v.length === 2 && v.every(n => n === 0 || n === 1) ? [v[0], v[1]] : null;
+function bout() {
+  const d = g.duel, t = [...d.sc]; if (g.over && g.res < 2) t[d.seat ^ g.res]++;
+  return { me: t[d.seat], foe: t[1 - d.seat], n: d.sc[0] + d.sc[1] + 1, done: Math.max(...t) > 1, next: Math.max(...t) > 1 ? [0, 0] : t };
+}
 function openDuel(d, quiet = true) {
+  d.sc = score2(d.sc) || [0, 0];
   d.ch = hero(d.ch) || hero(opt.ch) || 'me'; d.foe = hero(d.foe);
   const t = replay(d); if (!t) return false;
   leaveStory();
@@ -1464,10 +1471,11 @@ const shareNote = () => {
   $('dsp').textContent = live ? '친구가 접속해 있습니다. 창을 닫고 바로 두면 됩니다.' : g.over ? '이 링크를 열면 친구도 마지막 판을 볼 수 있습니다.' : d.moves.length && g.s.turn ? '친구가 지금 접속해 있지 않습니다. 이 링크를 보내면 친구가 열어서 다음 수를 둡니다.' : g.s.turn ? '이 링크를 친구에게 보내세요. 친구가 먼저 둡니다.' : '이 링크를 친구에게 보내세요. 먼저 두는 쪽은 나입니다. 한 수 둔 뒤 보내도 됩니다.';
 };
 // 들어온 목록이 내 목록의 뒤를 이을 때만 받는다
-function merge(r, moves) {
-  const d = g?.duel; if (!d || !moves || !Number.isInteger(r) || r < d.r || r > 999) return;
+function merge(r, moves, sc) {
+  const d = g?.duel; if (!d || !moves || !Number.isInteger(r) || r < d.r || r > 999) return; sc = score2(sc);
+  if (r === d.r && sc && sc[0] + sc[1] > d.sc[0] + d.sc[1]) { d.sc = sc; draw(); save(); } // 점수 없는 옛 링크로 들어온 때
   if (r === d.r && (moves.length <= d.moves.length || d.moves.some((m, i) => m !== moves[i]))) return;
-  const e = { ...d, r, moves }; if (!replay(e)) return;
+  const e = { ...d, r, moves, sc: r === d.r ? d.sc : sc || (r === d.r + 1 && g.over ? bout().next : [0, 0]) }; if (!replay(e)) return;
   if (r === d.r && moves.length === d.moves.length + 1 && !g.over) {
     const c = moves[moves.length - 1], p = g.s.turn, m = d.seat ? turned(c) : c; d.moves = moves; clearTimeout(offerT); if ($('ds').open) $('ds').close();
     if (c === -2) { finish(1 - p, true); return tell(); }
@@ -1475,7 +1483,7 @@ function merge(r, moves) {
   } else openDuel(e, false);
   tell();
 }
-const tell = () => { const d = g?.duel; if (d && net && !d.watch) net.presence({ r: d.r, m: pack(d.moves), seat: d.seat, pid: d.pid, t: d.t, c: d.ch }).catch(() => {}); };
+const tell = () => { const d = g?.duel; if (d && net && !d.watch) net.presence({ r: d.r, m: pack(d.moves), seat: d.seat, pid: d.pid, t: d.t, c: d.ch, s: d.sc }).catch(() => {}); };
 // 보낸 말은 번호와 보낸 시각으로 싣는다. 같은 말이 여러 번 와도 시각이 새로울 때만 띄운다
 const heard = new Map(); let sentAt = 0, sentT = 0;
 const canSay = () => !!g?.duel && live && !g.duel.watch && !g.duel.pick && performance.now() - sentAt > 1500;
@@ -1512,11 +1520,11 @@ async function dial() {
       if (net !== n || !g?.duel) return; const me = g.duel, others = peers.filter(p => !p.sameTab && p.kind === 'viewer' && typeof p.presence.pid === 'string');
       // 내 자리에 다른 사람이 먼저 앉아 있으면 관전한다
       const taken = others.some(p => p.presence.seat === me.seat && p.presence.pid !== me.pid && p.presence.t < me.t);
-      if (taken !== !!me.watch) { me.watch = taken; if (taken) n.presence({ r: null, m: null, seat: null, pid: null, t: null, c: null }).catch(() => {}); else tell(); }
+      if (taken !== !!me.watch) { me.watch = taken; if (taken) n.presence({ r: null, m: null, seat: null, pid: null, t: null, c: null, s: null }).catch(() => {}); else tell(); }
       const at = s => others.filter(p => p.presence.seat === s).sort((a, b) => a.presence.t - b.presence.t)[0]?.presence;
       const was = live; live = !!at(1 - me.seat); setFoe(at(1 - me.seat)?.c); const see = me.watch ? hero(at(me.seat)?.c) : null; if (see !== (me.see || null)) { me.see = see; if (!g.over) dress(); }
       if (live && !was) { beep(660, .12); if ($('ds').open) $('ds').close(); }
-      others.forEach(p => merge(p.presence.r, unpack(p.presence.m))); hearSay(1, at(1 - me.seat)); if (me.watch) hearSay(0, at(me.seat));
+      others.forEach(p => merge(p.presence.r, unpack(p.presence.m), p.presence.s)); hearSay(1, at(1 - me.seat)); if (me.watch) hearSay(0, at(me.seat));
       redraw(); if (live) greet(); if (was && !live && busy) offer();
     }, lost);
     tell(); redraw();
@@ -1531,7 +1539,7 @@ function joinDuel(l, chosen) { // chosen = 친구와 대전 창에서 이미 캐
   const seat = known ? known.seat : l.r || l.moves.length ? (l.r + l.moves.length) % 2 : 1;
   const d = known ? { ...known, watch: false } : { ...l, seat, ch: l.cast[seat], foe: l.cast[1 - seat], pid: newId(12), t: Date.now(), ...(l.cast[seat] ? {} : chosen ? { ch: opt.ch } : { pick: 'join' }) }; delete d.on; delete d.cast;
   if (g?.duel?.code !== l.code) { if (g?.duel) leaveDuel(); if (!openDuel(d)) return false; }
-  if (l.cast[1 - g.duel.seat]) setFoe(l.cast[1 - g.duel.seat]); merge(l.r, l.moves); if (chosen) greet(); return true;
+  if (l.cast[1 - g.duel.seat]) setFoe(l.cast[1 - g.duel.seat]); merge(l.r, l.moves, l.sc); if (chosen) greet(); return true;
 }
 
 /* ---------- 입력: 벽은 받침에서 끌어다 놓거나, 받침을 누른 뒤 판을 누른다 ---------- */
@@ -1604,7 +1612,7 @@ $('bh').onclick = hint; $('bu').onclick = undo; $('br').onclick = () => $('dr').
 $('giveup').onclick = () => { $('dr').close(); if (g.over) return; if (g.duel) { if (!myTurn()) return; g.duel.moves = [...g.duel.moves, -2]; } finish(1, true); tell(); };
 $('bo').onclick = () => { $('f' + opt.first).checked = true; $('s' + opt.snd).checked = true; $('x' + opt.fx).checked = true; $('g' + opt.bgm).checked = true; $('fresh').textContent = g.story ? '이번 장 처음부터' : '새 게임'; $('c' + opt.coach).checked = true; $('do').showModal(); };
 $('do').onchange = e => { opt[e.target.name] = +e.target.value; store.set('opt', opt); if (e.target.name === 'bgm') bgmPlay(Bgm.mode); };
-const rematch = () => { const { watch, ...d } = g.duel; openDuel({ ...d, r: d.r + 1, moves: [] }); if (busy && !live) openShare(); };
+const rematch = () => { if (!g.over) return; const { watch, ...d } = g.duel; openDuel({ ...d, r: d.r + 1, moves: [], sc: bout().next }); if (busy && !live) openShare(); };
 $('bv').onclick = () => { $('dw').close(); const o = store.get('duel', null); $('backrow').hidden = !o || g.duel?.code === o.code; $('jerr').textContent = ''; picked = g.duel?.ch || hero(opt.ch) || 'me'; faces($('pick2')); $('dv').showModal(); };
 // 두는 중이면 지금 판의 내 모습도 바로 바뀐다
 $('pick2').onclick = e => { const b = e.target.closest('button'), d = g.duel; if (!b) return; picked = opt.ch = b.dataset.k; store.set('opt', opt); mark($('pick2')); beep(520, .05); if (d && !d.watch) { d.ch = picked; hush(); if (g.over) mood(0, 'calm'); else dress(); draw(); save(); tell(); } };

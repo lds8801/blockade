@@ -55,7 +55,7 @@ async function full() {
   await b.close(); ok(await online(a, false), '친구가 나가면 접속 안 됨으로 바뀜'); b = await openB(hash); ok(await online(a) && await reach(b, n), '친구가 다시 들어오면 판이 이어짐');
   const t0 = Date.now(); while (Date.now() - t0 < 90000 && !await over(a)) { for (const [p, q, lv] of [[a, b, 5], [b, a, 3]]) if (!await over(p) && await play(p, lv).catch(() => false)) await reach(q, ++n); }
   await wait(4500); const ea = await a.locator('#et').textContent(), eb = await b.locator('#et').textContent(); ok(await over(a) && await over(b) && ea && eb && ea !== eb, `${n}수로 한 판을 끝냄: ${ea} / ${eb}`);
-  if (await over(a)) { await a.locator('#ea').click(); ok(await reach(b, 0) && (await duel(b)).r === 1, '다시 두기가 상대에게도 적용'); }
+  if (await over(a)) { await a.locator('#ea').click(); ok(await reach(b, 0) && (await duel(b)).r === 1, '다음 판이 상대에게도 시작됨'); const f = p => p.locator('#flv').textContent(), [fa, fb] = [await f(a), await f(b)]; ok([fa, fb].sort().join() === '2국, 0 대 1,2국, 1 대 0', `3판 2선승 점수: ${fa} | ${fb}`); }
 }
 // 한쪽 서버를 못 쓰는 때
 async function only(name, block) {
